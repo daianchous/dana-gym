@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>This week's workouts</title>
+<meta name="claude:search" content="A phone-friendly gym plan for one week: the week's workout days with sets, reps and suggested starting weights. Tap an exercise to see how to do it and mark it done. Switches between English, Ukrainian and Spanish.">
+<style>
+:root{--bg:#f6f4f1;--card:#fff;--ink:#1e1b18;--mut:#6f6861;--acc:#0f6b5c;--line:#e4dfd8}
+@media(prefers-color-scheme:dark){:root{--bg:#141312;--card:#1f1d1b;--ink:#f2efea;--mut:#a9a19a;--acc:#5cc7b2;--line:#35312d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:20px;margin:0}
+.lang,.days{display:flex;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.lang button{padding:6px 9px;font-size:13px;min-height:36px}
+.days{margin:14px 0 6px}.days button{flex:1;padding:8px 4px}.days small{display:block;font-size:12px;opacity:.75}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.note{color:var(--mut);font-size:14px;margin:8px 2px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:20px 2px 8px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;display:flex;align-items:stretch}
+.tick{width:52px;flex:none;border:0;border-right:1px solid var(--line);border-radius:14px 0 0 14px;background:none;font-size:20px;color:var(--mut)}
+.tick[aria-pressed=true]{color:var(--bg)}
+details{flex:1;min-width:0}summary{list-style:none;padding:10px 12px;cursor:pointer}summary::-webkit-details-marker{display:none}
+.name{font-weight:600}.dose{display:flex;justify-content:space-between;gap:10px;margin-top:2px}
+.kg{color:var(--acc);font-weight:700;text-align:right}
+.how{padding:0 12px 12px;color:var(--mut);font-size:14px}
+.done details{opacity:.45}
+ul{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0;padding:6px 14px;list-style:none}
+li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}li:last-child{border:0}li span:last-child{color:var(--mut);text-align:right;flex:none}
+.fig{display:block;width:100%;max-width:240px;margin:4px auto 8px;background:var(--bg);border-radius:12px;color:var(--ink)}
+.how ol{margin:0 0 8px;padding-left:20px}.how p{margin:0 0 8px}.how a{color:var(--acc);font-weight:600}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rows details,.rows .plain{border-bottom:1px solid var(--line)}.rows>:last-child{border:0}
+.rows summary,.rows .plain{display:flex;justify-content:space-between;gap:12px;padding:10px 14px}
+.rows summary span:first-child::after{content:" ⓘ";color:var(--acc)}
+.rows summary span:last-child,.rows .plain span:last-child{color:var(--mut);text-align:right;flex:none}
+.log{padding:0 12px 10px}.log .note{margin:0 0 6px}input,textarea{font:inherit;width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.copy{width:100%;padding:12px;margin-top:8px;font-weight:600}.done .log{opacity:.45}.mady{padding:10px 2px 0}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1 id="title"></h1><div class="lang" id="lang"></div></div>
+<div class="days" id="days"></div>
+<div id="view"></div>
+</main>
+<script>
+// Stick-figure animations. Points: head shoulder hip knee foot elbow hand [knee2 foot2 elbow2 hand2]
+const stand="60 16 60 28 60 53 60 71 60 90 62 42 62 55";
+const FIG={
+leg:{a:"22 40 30 50 46 70 58 48 72 58 38 66 48 72",b:"22 40 30 50 46 70 68 56 90 44 38 66 48 72",w:"plat",bg:"M18 44L44 76H60"},
+csrow:{a:"82 30 72 40 50 62 44 76 36 90 72 56 72 70",b:"82 30 72 40 50 62 44 76 36 90 58 44 66 56",w:"db",bg:"M52 68L78 46M66 57V90"},
+thrust:{a:"22 52 32 60 52 82 70 62 76 90 40 72 50 78",b:"20 54 32 60 56 62 76 62 76 90 42 62 54 58",w:"hip",bg:"M14 66H34M18 66V90M32 66V90"},
+pull:{a:"60 32 58 43 56 68 74 68 74 90 66 28 68 14",b:"60 32 58 43 56 68 74 68 74 90 56 62 68 44",w:"bar",c:[70,2],bg:"M46 72H68M56 72V90"},
+incpress:{a:"30 34 38 46 60 70 76 64 80 90 48 60 50 44",b:"30 34 38 46 60 70 76 64 80 90 44 30 48 14",w:"db",bg:"M24 36L62 74H74M44 58V90"},
+face:{a:"46 20 46 32 46 56 46 72 46 90 64 30 80 27",b:"46 20 46 32 46 56 46 72 46 90 34 26 52 20",c:[108,18],bg:"M108 6V90"},
+bug:{a:"18 82 30 84 62 84 62 62 80 62 30 68 30 52 62 62 80 62 30 68 30 52",b:"18 82 30 84 62 84 80 76 100 80 30 68 30 52 62 62 80 62 18 74 6 80"},
+rdl:{a:stand,b:"90 36 80 40 50 52 58 70 60 90 78 56 76 70",w:"db"},
+crow:{a:"52 32 52 44 48 70 68 60 86 74 68 52 82 54",b:"44 32 46 44 48 70 68 60 86 74 34 60 56 58",c:[108,54],bg:"M36 74H58M90 66V84M108 40V90"},
+goblet:{a:"58 16 58 28 58 53 58 71 58 90 68 42 68 32",b:"60 38 54 49 40 73 66 70 58 90 66 62 66 52",w:"db"},
+rev:{front:1,two:1,a:"60 22 60 34 60 62 50 74 46 90 55 42 58 40 70 74 74 90 65 42 62 40",b:"60 22 60 34 60 62 50 74 46 90 40 34 20 36 70 74 74 90 80 34 100 36",w:"db"},
+chest:{a:"42 30 42 42 44 68 64 68 64 90 34 56 52 50",b:"42 30 42 42 44 68 64 68 64 90 62 48 82 46",w:"db",bg:"M36 34V72H56M46 72V90"},
+ext:{a:"86 86 78 76 56 60 42 74 30 88 70 82 76 74",b:"84 32 76 42 56 60 42 74 30 88 68 52 76 48",bg:"M50 68L64 66M57 68V90M24 84L34 92"},
+pallof:{a:"56 18 56 30 56 56 56 73 56 90 52 46 66 40",b:"56 18 56 30 56 56 56 73 56 90 72 38 88 38",c:[6,38],bg:"M6 20V90"},
+orow:{a:"86 40 74 46 46 50 46 68 30 68 70 60 68 76 56 70 58 90 78 58 80 69",b:"86 40 74 46 46 50 46 68 30 68 54 40 62 54 56 70 58 90 78 58 80 69",w:"db",bg:"M24 71H92M32 71V90M86 71V90"},
+yraise:{front:1,two:1,a:"60 24 60 38 60 62 52 76 50 90 50 52 46 66 68 76 70 90 70 52 74 66",b:"60 24 60 38 60 62 52 76 50 90 44 26 28 10 68 76 70 90 76 26 92 10",w:"db"},
+kpress:{a:"56 22 56 34 56 60 76 62 76 90 62 50 66 36 52 88 32 88 50 48 52 60",b:"56 22 56 34 56 60 76 62 76 90 64 22 68 8 52 88 32 88 50 48 52 60",w:"db"},
+plank:{a:"22 58 32 68 58 86 80 89 98 82 30 89 46 89",b:"22 52 32 62 58 72 82 89 100 82 30 89 46 89"},
+carry:{a:"60 16 60 28 60 53 66 70 74 90 62 42 62 57 54 72 44 88 54 42 52 54",b:"60 16 60 28 60 53 54 72 44 88 62 42 62 57 66 70 74 90 66 42 68 54",w:"db"},
+circles:{front:1,a:"60 22 60 36 60 62 52 76 50 90 46 22 38 8 68 76 70 90 74 22 82 8",b:"60 22 60 36 60 62 52 76 50 90 42 40 24 46 68 76 70 90 78 40 96 46"},
+swings:{a:"60 16 60 28 60 53 72 66 84 76 70 40 82 42 60 72 60 90 70 40 82 42",b:"60 16 60 28 60 53 50 70 36 82 70 40 82 42 60 72 60 90 70 40 82 42",bg:"M84 30V90"},
+walk:{a:"60 14 60 26 60 50 66 66 72 82 66 40 70 50 54 68 44 88 54 40 50 50",b:"60 14 60 26 60 50 54 68 44 88 54 40 50 50 66 66 72 82 66 40 70 50",bg:"M20 94L100 78",nofloor:1},
+catcow:{a:"88 72 76 58 46 58 46 90 28 90 76 74 76 90",b:"88 46 76 58 46 58 46 90 28 90 76 74 76 90",m:["61 36","61 76"]},
+apart:{front:1,two:1,a:"60 22 60 36 60 62 52 76 50 90 54 42 55 42 68 76 70 90 66 42 65 42",b:"60 22 60 36 60 62 52 76 50 90 40 36 20 36 68 76 70 90 80 36 100 36",w:"band"},
+wallslide:{a:"58 22 60 34 60 58 60 74 60 90 71 46 71 30",b:"58 22 60 34 60 58 60 74 60 90 71 24 71 8",bg:"M74 4V90"},
+bridge:{a:"18 84 30 86 56 86 74 66 80 90 42 88 54 89",b:"18 84 30 86 56 68 76 64 80 90 42 88 54 89"},
+squat:{a:"58 16 58 28 58 53 58 71 58 90 70 34 82 32",b:"62 38 56 49 40 73 66 70 58 90 70 54 84 52"},
+door:{a:"56 22 54 34 56 58 62 72 68 90 42 34 44 18 50 74 44 90 56 46 58 58",b:"70 22 66 34 62 58 68 72 68 90 46 34 44 18 54 74 44 90 66 46 68 58",bg:"M44 4V90"},
+roller:{a:"28 66 38 74 62 84 76 66 84 90 22 62 30 60",b:"18 84 34 74 62 84 76 66 84 90 14 70 20 76",bg:"M30 84a8 8 0 1 0 16 0a8 8 0 1 0-16 0"},
+child:{a:"88 66 76 66 50 68 62 90 40 89 78 78 80 90",b:"80 88 70 82 44 80 62 90 40 89 86 89 104 90"},
+needle:{a:"84 66 74 64 46 60 46 90 26 90 66 80 50 86 46 90 26 90 78 76 80 90",b:"82 48 74 58 46 60 46 90 26 90 76 40 76 20 46 90 26 90 78 76 80 90"},
+neck:{front:1,a:"60 34 60 50 60 74 48 78 48 92 48 62 50 74 72 78 72 92 72 62 70 74",b:"71 38 60 50 60 74 48 78 48 92 48 62 50 74 72 78 72 92 82 36 70 28"},
+hipflex:{a:"50 28 50 40 50 66 74 66 76 90 44 54 52 64 44 90 24 90",b:"60 30 60 42 62 68 78 66 76 90 54 56 62 66 44 90 24 90"},
+four:{a:"18 82 30 84 60 84 56 62 72 62 46 74 62 70 74 62 86 78",b:"18 82 30 84 60 84 40 62 54 52 40 74 50 62 58 56 76 62"},
+ham:{a:"18 82 30 84 58 84 74 68 88 54 40 70 54 62 76 86 96 86",b:"18 82 30 84 58 84 62 62 66 40 40 70 50 62 76 86 96 86",strap:1}};
+
+function fig(key){
+ if(!FIG[key])return "";
+ const f=FIG[key],A=f.a.split(" ").map(Number),B=f.b.split(" ").map(Number);
+ const pt=(n,i)=>n[2*i]+" "+n[2*i+1];
+ const an=(at,a,b)=>`<animate attributeName="${at}" values="${a};${b};${a}" dur="3s" repeatCount="indefinite"/>`;
+ const path=(a,b,extra)=>`<path d="${a}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${extra}>${an("d",a,b)}</path>`;
+ const line=(p,q,r,u,w)=>path(`M${p}L${q}`,`M${r}L${u}`,`stroke="var(--acc)" stroke-width="${w}"`);
+ const dot=(a,b,i,r)=>`<circle r="${r}" cx="${a[2*i]}" cy="${a[2*i+1]}" fill="var(--acc)">${an("cx",a[2*i],b[2*i])}${an("cy",a[2*i+1],b[2*i+1])}</circle>`;
+ const mid=(n,k)=>f.m?f.m[k]:(n[2]+n[4])/2+" "+(n[3]+n[5])/2;
+ const body=(n,k)=>`M${pt(n,1)}Q${mid(n,k)} ${pt(n,2)}L${pt(n,3)}L${pt(n,4)}M${pt(n,1)}L${pt(n,5)}L${pt(n,6)}`;
+ const far=n=>`M${pt(n,2)}L${pt(n,7)}L${pt(n,8)}`+(n.length>18?`M${pt(n,1)}L${pt(n,9)}L${pt(n,10)}`:"");
+ let o=f.nofloor?"":`<path d="M4 92H116" stroke="currentColor" stroke-opacity=".25"/>`;
+ if(f.bg)o+=`<path d="${f.bg}" fill="none" stroke="var(--acc)" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>`;
+ if(A.length>14)o+=path(far(A),far(B),`stroke="currentColor" stroke-width="4" stroke-opacity="${f.front?1:.4}"`);
+ o+=path(body(A,0),body(B,1),`stroke="currentColor" stroke-width="4"`);
+ o+=`<circle r="6.5" cx="${A[0]}" cy="${A[1]}" fill="currentColor">${an("cx",A[0],B[0])}${an("cy",A[1],B[1])}</circle>`;
+ if(f.c)o+=line(f.c.join(" "),pt(A,6),f.c.join(" "),pt(B,6),1.5);
+ if(f.strap)o+=line(pt(A,6),pt(A,4),pt(B,6),pt(B,4),1.5);
+ if(f.w==="db"){o+=dot(A,B,6,4.5);if(f.two)o+=dot(A,B,10,4.5)}
+ if(f.w==="hip")o+=dot(A,B,2,8);
+ if(f.w==="band")o+=line(pt(A,6),pt(A,10),pt(B,6),pt(B,10),2);
+ if(f.w==="bar")o+=line(`${A[12]-11} ${A[13]}`,`${A[12]+11} ${A[13]}`,`${B[12]-11} ${B[13]}`,`${B[12]+11} ${B[13]}`,4);
+ if(f.w==="plat")o+=line(`${A[8]-4} ${A[9]-11}`,`${A[8]+8} ${A[9]+7}`,`${B[8]-4} ${B[9]-11}`,`${B[8]+8} ${B[9]+7}`,4);
+ return `<svg class="fig" viewBox="0 0 120 100" role="img" aria-label="animation">${o}</svg>`;
+}
+// Step-by-step for the less obvious moves
+const STEPS={
+bug:[["Lie on your back. Arms straight to the ceiling, knees bent at 90° above your hips.","Press your lower back into the floor and keep it there.","Breathe out and slowly reach one arm back and the opposite leg forward, without touching the floor.","Come back and switch sides.","Mistake: lower back lifting. Make the movement smaller."],
+["Ляж на спину. Руки прямо до стелі, коліна зігнуті під 90° над стегнами.","Притисни поперек до підлоги й тримай так.","На видиху повільно відведи одну руку за голову, а протилежну ногу вперед, не торкаючись підлоги.","Повернись і зміни сторони.","Помилка: поперек відривається. Зроби рух меншим."],
+["Túmbate boca arriba. Brazos al techo, rodillas a 90° sobre las caderas.","Pega la zona lumbar al suelo y mantenla así.","Al espirar, lleva despacio un brazo atrás y la pierna contraria adelante, sin tocar el suelo.","Vuelve y cambia de lado.","Error: despegar la lumbar. Haz el movimiento más corto."]],
+incpress:[["Set the bench to about 30° (one or two notches up, not upright).","Sit, rest the dumbbells on your thighs, lie back and bring them beside your chest.","Feet flat, shoulder blades pulled back into the bench.","Press up until arms are almost straight, then lower for 2–3 seconds to chest level.","Mistake: elbows straight out to the sides. Keep them a bit closer to your body."],
+["Постав лаву приблизно на 30° (на одну-дві позначки вгору, не вертикально).","Сядь, постав гантелі на стегна, ляж і піднеси їх до боків грудей.","Стопи на підлозі, лопатки зведені й притиснуті до лави.","Тисни вгору майже до прямих рук, потім 2–3 секунди опускай до рівня грудей.","Помилка: лікті прямо в боки. Тримай їх трохи ближче до тіла."],
+["Pon el banco a unos 30° (una o dos posiciones, no vertical).","Siéntate con las mancuernas en los muslos, túmbate y llévalas a los lados del pecho.","Pies en el suelo, escápulas juntas y apoyadas en el banco.","Empuja hasta casi estirar los brazos y baja en 2–3 segundos hasta el pecho.","Error: codos totalmente abiertos. Acércalos un poco al cuerpo."]],
+face:[["Put a rope on the cable at about face height. Hold both ends, thumbs towards you.","Step back until your arms are straight, ribs down.","Pull the rope towards your forehead, spreading the ends apart, elbows high and wide.","Finish with hands beside your ears, pause 1 second, return slowly.","Mistake: leaning back to move it. Use less weight."],
+["Постав канат на блок приблизно на рівні обличчя. Візьми обидва кінці, великі пальці до себе.","Відійди, щоб руки випрямились, ребра опущені.","Тягни канат до чола, розводячи кінці, лікті високо й широко.","Закінчуй з кистями біля вух, пауза 1 секунда, повільно назад.","Помилка: відхилятися назад. Візьми меншу вагу."],
+["Pon la cuerda en la polea a la altura de la cara. Sujeta las puntas, pulgares hacia ti.","Da un paso atrás hasta estirar los brazos, costillas abajo.","Tira hacia la frente separando las puntas, codos altos y abiertos.","Termina con las manos junto a las orejas, pausa 1 segundo y vuelve despacio.","Error: echarte hacia atrás. Usa menos peso."]]};
+const VIDEO=["▶ Watch a video (YouTube search)","▶ Подивитись відео (пошук YouTube)","▶ Ver un vídeo (búsqueda en YouTube)"];
+const video=name=>`<a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent("how to "+name+" proper form")}">${t(VIDEO)}</a>`;
+</script>
+<script>
+// Each text is [English, Ukrainian, Spanish]
+let L=0;
+const t=a=>Array.isArray(a)?a[L]:a;
+const UI={title:["Week 1","Тиждень 1","Semana 1"],
+rule:["2 sets of each. Finish with 3–4 reps still in you. Rest 60–90 s. Tap a name to see how.","По 2 підходи. Закінчуй, коли в запасі ще 3–4 повторення. Відпочинок 60–90 с. Торкнися назви, щоб побачити техніку.","2 series de cada uno. Termina pudiendo hacer 3–4 repeticiones más. Descansa 60–90 s. Toca el nombre para ver cómo."],
+kgnote:["Weights are starting guesses. Too easy: go heavier. Form slips: go lighter.","Вага — це орієнтир для старту. Занадто легко — бери більше. Ламається техніка — бери менше.","Los pesos son orientativos. Muy fácil: sube. Si pierdes la técnica: baja."],
+warm:["1. Warm-up · 8 min","1. Розминка · 8 хв","1. Calentamiento · 8 min"],
+str:["2. Strength","2. Силова","2. Fuerza"],
+cardio:["3. Cardio · 10 min","3. Кардіо · 10 хв","3. Cardio · 10 min"],
+stretch:["4. Stretch · 15 min","4. Розтяжка · 15 хв","4. Estiramientos · 15 min"],
+cardioText:["Incline walk or bike, easy enough to talk","Ходьба під нахилом або велотренажер, щоб можна було розмовляти","Caminata inclinada o bici, a ritmo de poder hablar"],
+other:["Tuesday: Pilates. Thursday and weekend: free.","Вівторок: пілатес. Четвер і вихідні: вільно.","Martes: pilates. Jueves y fin de semana: libre."]};
+const kg=v=>[v+" kg",v+" кг",v+" kg"], each=v=>[v+" kg each",v+" кг у кожну руку",v+" kg cada una"], body=["body weight","вага тіла","peso corporal"];
+const side=r=>[r+" each side",r+" на кожен бік",r+" por lado"];
+const X={
+leg:[["Leg press","Жим ногами","Prensa de piernas"],["Feet shoulder-width. Lower to about 90°. Don't snap your knees straight.","Стопи на ширині плечей. Опускай приблизно до 90°. Не випрямляй коліна різко.","Pies al ancho de hombros. Baja hasta unos 90°. No bloquees las rodillas de golpe."]],
+csrow:[["Chest-supported dumbbell row","Тяга гантелей з опорою на груди","Remo con mancuernas apoyada en banco"],["Chest on an incline bench, pull elbows to hips. Uncomfortable for your chest? Do a seated cable row.","Груди на похилій лаві, тягни лікті до стегон. Незручно для грудей — зроби тягу блока сидячи.","Pecho en banco inclinado, lleva los codos a la cadera. Si molesta el pecho, haz remo en polea sentada."]],
+thrust:[["Hip thrust","Сідничний міст з вагою (hip thrust)","Empuje de cadera (hip thrust)"],["Upper back on a bench, weight on hips. Lift until your body is level, chin tucked.","Лопатки на лаві, вага на стегнах. Піднімай таз, доки тіло не стане рівним, підборіддя притиснуте.","Espalda alta en el banco, peso en la cadera. Sube hasta quedar recta, mentón recogido."]],
+pull:[["Lat pulldown","Тяга верхнього блока","Jalón al pecho"],["Sit tall, pull the bar to your upper chest, elbows down.","Сядь рівно, тягни гриф до верху грудей, лікті вниз.","Siéntate erguida, lleva la barra al pecho alto, codos abajo."]],
+incpress:[["Incline dumbbell press","Жим гантелей на похилій лаві","Press inclinado con mancuernas"],["Bench at 30°. Lower to chest level, elbows slightly in, press up.","Лава під 30°. Опускай до рівня грудей, лікті трохи всередину, тисни вгору.","Banco a 30°. Baja al nivel del pecho, codos algo cerrados, empuja arriba."]],
+face:[["Face pull","Тяга каната до обличчя","Jalón a la cara (face pull)"],["Rope at face height. Pull toward your forehead, hands beside ears.","Канат на рівні обличчя. Тягни до чола, кисті біля вух.","Cuerda a la altura de la cara. Tira hacia la frente, manos junto a las orejas."]],
+bug:[["Dead bug","«Мертвий жук»","Bicho muerto (dead bug)"],["On your back. Lower opposite arm and leg, lower back stays on the floor.","Лежачи на спині. Опускай протилежні руку й ногу, поперек притиснутий.","Boca arriba. Baja brazo y pierna contrarios sin despegar la zona lumbar."]],
+rdl:[["Dumbbell Romanian deadlift","Румунська тяга з гантелями","Peso muerto rumano con mancuernas"],["Soft knees, push hips back, flat back, weights close to legs.","Коліна м'які, таз назад, спина рівна, гантелі близько до ніг.","Rodillas suaves, cadera atrás, espalda recta, pesas pegadas a las piernas."]],
+crow:[["Seated cable row","Тяга нижнього блока сидячи","Remo sentada en polea"],["Sit tall, pull to lower ribs, pause, reach forward slowly.","Сиди рівно, тягни до нижніх ребер, пауза, повільно назад.","Erguida, tira hacia las costillas bajas, pausa, vuelve despacio."]],
+goblet:[["Goblet squat","Присідання з гантеллю біля грудей","Sentadilla goblet"],["Dumbbell at chest, sit down between your hips, chest up.","Гантель біля грудей, сідай між стегнами, груди вгору.","Mancuerna al pecho, baja entre las caderas, pecho arriba."]],
+rev:[["Reverse pec deck","Зворотні розведення в тренажері «метелик»","Pájaros en máquina (pec deck inverso)"],["Face the pad, arms almost straight, open wide, shoulders down.","Обличчям до спинки, руки майже прямі, розводь широко, плечі вниз.","Mirando al respaldo, brazos casi rectos, abre amplio, hombros abajo."]],
+chest:[["Machine chest press","Жим від грудей у тренажері","Press de pecho en máquina"],["Handles at mid-chest, shoulder blades on the pad.","Ручки на середині грудей, лопатки притиснуті.","Agarres a media altura del pecho, escápulas en el respaldo."]],
+ext:[["Back extension","Гіперекстензія","Extensión de espalda (hiperextensión)"],["Hinge at the hips, come up only until your body is straight.","Згинайся в кульшових суглобах, піднімайся лише до прямої лінії.","Flexiona desde la cadera, sube solo hasta quedar recta."]],
+pallof:[["Pallof press","Жим Паллофа","Press Pallof"],["Stand side-on to the cable, press hands out, don't let it turn you.","Стань боком до блока, випрями руки вперед і не давай себе розвернути.","De lado a la polea, extiende las manos sin dejar que te gire."]],
+orow:[["One-arm dumbbell row","Тяга гантелі однією рукою","Remo con mancuerna a una mano"],["Hand and knee on bench, flat back, pull to your hip. Weaker side first.","Рука й коліно на лаві, спина рівна, тягни до стегна. Спочатку слабший бік.","Mano y rodilla en el banco, espalda recta, tira hacia la cadera. Empieza por el lado débil."]],
+npull:[["Neutral-grip lat pulldown","Тяга верхнього блока нейтральним хватом","Jalón con agarre neutro"],["Palms facing each other, elbows to your sides.","Долоні одна до одної, лікті до боків.","Palmas enfrentadas, codos hacia los costados."]],
+yraise:[["Incline Y raise","Підйом рук буквою Y на похилій лаві","Elevación en Y en banco inclinado"],["Chest on incline bench, thumbs up, raise in a Y. Or do it standing at a cable.","Груди на лаві, великі пальці вгору, підіймай руки буквою Y. Можна стоячи на блоці.","Pecho en banco, pulgares arriba, sube en Y. O de pie en polea."]],
+kpress:[["Half-kneeling dumbbell press","Жим гантелі стоячи на одному коліні","Press con mancuerna en media rodilla"],["Ribs down, press up and slightly forward. Don't arch your back.","Ребра вниз, тисни вгору й трохи вперед. Не прогинай поперек.","Costillas abajo, empuja arriba y algo adelante. Sin arquear la espalda."]],
+plank:[["Side plank","Бокова планка","Plancha lateral"],["From your knees. Straight line from shoulder to knee.","З колін. Пряма лінія від плеча до коліна.","Desde las rodillas. Línea recta de hombro a rodilla."]],
+carry:[["Suitcase carry","Ходьба з гантеллю в одній руці","Paseo con mancuerna en una mano"],["Walk tall without leaning to the side.","Іди рівно, не нахиляючись убік.","Camina erguida sin inclinarte."]]};
+const DAYS=[
+{dow:1,day:["Mon","Пн","Lun"],date:"28.12",ex:[["leg","2 × 10",["+5 kg each side","+5 кг з кожного боку","+5 kg por lado"]],["csrow","2 × 10–12",each("5–6")],["pull","2 × 10",kg("13–15")],["incpress","2 × 10",each("5–6")],["face","2 × 15",kg("5–7.5")],["bug",side("2 × 6"),body],["thrust","2 × 10",kg("20–30")]]},
+{dow:3,day:["Wed","Ср","Mié"],date:"30.12",ex:[["rdl","2 × 10",each("6–8")],["crow","2 × 10–12",kg("13–18")],["goblet","2 × 10",kg("8–12")],["rev","2 × 15",kg("5–10")],["chest","2 × 10",kg("5–10")],["ext","2 × 12",body],["pallof",side("2 × 10"),kg("2.5–5")]]},
+{dow:5,skip:true,day:["Fri","Пт","Vie"],date:"01.01",note:["1 January is a holiday: check the gym is open.","1 січня — свято: перевір, чи працює зал.","El 1 de enero es festivo: comprueba que el gimnasio abre."],ex:[["thrust","2 × 10",kg("20–30")],["orow",side("2 × 10"),kg("5–7")],["leg","2 × 12",kg("35–50")],["npull","2 × 12",kg("13–15")],["yraise","2 × 12",each("1–2")],["kpress",side("2 × 10"),kg("4–6")],["plank",side("2 × 20 s"),body],["carry",side("2 × 30 m"),kg("12–16")]]}];
+const WARM=[[["Quick walk (curved treadmill is fine)", "Швидка ходьба (можна на вигнутій доріжці)", "Caminata rápida (vale la cinta curva)"], ["5 min", "5 хв", "5 min"]], [["Arm circles", "Кола руками", "Círculos de brazos"], "10 + 10"], [["Leg swings", "Махи ногами", "Balanceos de pierna"], "10 + 10"], [["Cat-cow", "«Кішка-корова»", "Gato-vaca"], "8"], [["Glute bridge", "Сідничний місток", "Puente de glúteos"], "10"], [["Band pull-apart", "Розтягування гумки в сторони", "Abrir banda elástica"], "15"], [["Light set of your first exercise", "Легкий підхід першої вправи", "Serie ligera del primer ejercicio"], "1 × 10"]];
+const WARM_HOW=[["walk", ["Easy to quick pace, just to get warm.", "Від легкого до швидкого темпу, щоб зігрітися.", "De suave a rápido, para entrar en calor."]], ["circles", ["Big slow circles, forward then backward.", "Великі повільні кола вперед, потім назад.", "Círculos grandes y lentos, adelante y atrás."]], ["swings", ["Hold something. Swing each leg forward and back.", "Тримайся за опору. Махай кожною ногою вперед-назад.", "Sujétate. Balancea cada pierna adelante y atrás."]], ["catcow", ["On hands and knees. Breathe out and round your back, breathe in and let it dip.", "Навкарачки. Видих — округли спину, вдих — м'яко прогнись.", "A cuatro patas. Espira y redondea la espalda, inspira y arquéala."]], ["bridge", ["On your back, knees bent. Lift hips, squeeze glutes 1 s, lower.", "На спині, коліна зігнуті. Підніми таз, стисни сідниці на 1 с, опусти.", "Boca arriba, rodillas dobladas. Sube la cadera, aprieta 1 s y baja."]], ["apart", ["Arms straight ahead, stretch the band out and squeeze your shoulder blades.", "Руки прямо, розтягни гумку в сторони й зведи лопатки.", "Brazos al frente, abre la banda y junta las escápulas."]], ["", ["About half the weight, slow and controlled.", "Приблизно половина ваги, повільно й контрольовано.", "Con la mitad del peso, despacio."]]];
+const STR=[[["Doorway chest stretch","Розтяжка грудей у дверях","Pecho en el marco de la puerta"],"2 × 30 s"],[["Upper back over foam roller","Прогин верхньої спини на ролику","Espalda alta sobre rodillo"],"8 ×"],[["Child's pose with side reach","Поза дитини з нахилом убік","Postura del niño con giro lateral"],"3 × 30 s"],[["Thread the needle","«Протягни голку»","Enhebrar la aguja"],"2 × 5"],[["Upper neck, very gently","Шия, дуже м'яко","Cuello, muy suave"],"2 × 20 s"],[["Hip flexor stretch","Згиначі стегна","Flexores de cadera"],"2 × 30 s"],[["Figure four","«Четвірка» лежачи","Figura cuatro"],"45 s"],[["Hamstrings with strap","Задня поверхня стегна з ременем","Isquiotibiales con banda"],"45 s"]];
+const STR_HOW=[["door", ["Forearm on the door frame, elbow at shoulder height. Step through gently until your chest stretches.", "Передпліччя на одвірку, лікоть на рівні плеча. М'яко подайся вперед, доки не відчуєш розтяг грудей.", "Antebrazo en el marco, codo a la altura del hombro. Avanza suave hasta notar el pecho."]], ["roller", ["Roller under your shoulder blades, hands behind your head, hips on the floor. Lean back, come up.", "Ролик під лопатками, руки за головою, таз на підлозі. Прогнись назад і повернись.", "Rodillo bajo las escápulas, manos en la nuca, cadera en el suelo. Extiende y vuelve."]], ["child", ["Kneel, sit back to your heels, arms long. Then walk your hands to one side, then the other.", "Стань на коліна, сядь на п'яти, руки вперед. Потім переведи руки в один бік, тоді в інший.", "De rodillas, siéntate en los talones con brazos largos. Lleva las manos a un lado y al otro."]], ["needle", ["On hands and knees. Slide one arm under your body, then open it up to the ceiling.", "Навкарачки. Проведи руку під тілом, потім розкрий її до стелі.", "A cuatro patas. Pasa un brazo por debajo y luego ábrelo al techo."]], ["neck", ["Sit tall, ear towards shoulder. Rest your hand on your head; don't pull.", "Сиди рівно, вухо до плеча. Руку просто поклади на голову, не тягни.", "Sentada erguida, oreja al hombro. Apoya la mano, sin tirar."]], ["hipflex", ["One knee on a mat, other foot in front. Tuck your pelvis, then shift forward a little.", "Одне коліно на килимку, друга стопа попереду. Підкрути таз і трохи подайся вперед.", "Una rodilla en la colchoneta, el otro pie delante. Mete la pelvis y avanza un poco."]], ["four", ["On your back, ankle on the other knee. Pull that leg towards you.", "На спині, щиколотка на протилежному коліні. Притягни ногу до себе.", "Boca arriba, tobillo sobre la otra rodilla. Acerca la pierna."]], ["ham", ["On your back, strap around one foot. Raise the straight leg until you feel a mild pull.", "На спині, ремінь на стопі. Піднімай пряму ногу до легкого натягу.", "Boca arriba, banda en un pie. Sube la pierna recta hasta un tirón suave."]]];
+const ASK=["¿Me enseñas a hacer este ejercicio?","¿Lo estoy haciendo bien?","¿Qué peso me recomiendas?","Esta máquina no la encuentro. ¿Qué puedo hacer en su lugar?","Me duele aquí."];
+const now=new Date().getDay();
+let D=now<=1?0:1;
+const open=new Set();
+const LAST={leg:["3 × 12, no plates","3 × 12, без дисків","3 × 12, sin discos"],csrow:"3 × 12 · 5 kg",pull:"1 × 12 · 18 kg, 2 × 12 · 13 kg",incpress:["2 × 12 · 5 kg each","2 × 12 · по 5 кг","2 × 12 · 5 kg cada una"]};
+const TXT={last:["Last time","Минулого разу","La última vez"],did:["What I did: kg, sets × reps","Що зробила: кг, підходи × повтори","Lo que hice: kg, series × reps"],
+floor:["Another floor: do it first or last.","Інший поверх: роби на початку або в кінці.","Otra planta: al principio o al final."],
+notes:["Notes (swaps, how it felt)","Нотатки (заміни, самопочуття)","Notas (cambios, sensaciones)"],copy:["Copy my workout","Скопіювати тренування","Copiar mi entreno"],
+copied:["Copied. Paste it to Claude.","Скопійовано. Встав у чат із Claude.","Copiado. Pégalo en el chat con Claude."],
+saved:["What you type stays on this phone.","Те, що вводиш, зберігається на цьому телефоні.","Lo que escribes se guarda en este móvil."],
+opt:["Optional: skip it if your warm-up walk was enough.","За бажанням: пропусти, якщо вистачило ходьби на початку.","Opcional: sáltalo si bastó la caminata inicial."],
+mady:["Your video: Mady Morrison, 15 min (needs internet)","Твоє відео: Mady Morrison, 15 хв (потрібен інтернет)","Tu vídeo: Mady Morrison, 15 min (necesita internet)"],
+plus:["It misses the front of the hips: add the hip flexor stretch and doorway chest stretch below.","У ньому бракує передньої частини стегон: додай розтяжку згиначів стегна та грудей у дверях.","Le falta la parte delantera de la cadera: añade flexores y pecho en la puerta."]};
+const store={get:k=>{try{return localStorage.getItem(k)||""}catch(e){return mem[k]||""}},set:(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}},mem={};
+const field=(key,label)=>{const i=el("input");i.value=store.get(key);i.placeholder=t(label);i.setAttribute("aria-label",t(label));i.oninput=()=>store.set(key,i.value);return i};
+function report(d){const lines=[d.date+" "+d.day[0]];d.ex.forEach(([id])=>{const v=store.get(d.date+":"+id),ok=done.has(d.date+":"+id);if(v||ok)lines.push("- "+X[id][0][0]+": "+(v||"done"))});const n=store.get(d.date+":notes");if(n)lines.push("Notes: "+n);return lines.join("\n")}
+function logBox(d){const box=el("div"),b=el("button","copy",t(TXT.copy)),msg=el("p","note",t(TXT.saved));
+ b.onclick=async()=>{const text=report(d);try{await navigator.clipboard.writeText(text);msg.textContent=t(TXT.copied)}catch(e){const a=el("textarea");a.value=text;a.rows=8;b.after(a);a.select()}};
+ box.append(field(d.date+":notes",TXT.notes),b,msg);return box}
+const done=new Set((()=>{try{return JSON.parse(store.get("done")||"[]")}catch(e){return[]}})());
+const keep=(d,key)=>{d.open=open.has(key);d.ontoggle=()=>d.open?open.add(key):open.delete(key);return d};
+const rows=(items,extra,prefix)=>{const u=el("div","rows");items.forEach(([a,b],i)=>{const [k,how]=extra[i];const d=keep(el("details"),prefix+i),m=el("summary"),h=el("div","how");m.append(el("span",0,t(a)),el("span",0,t(b)));h.innerHTML=fig(k)+"<p></p>"+(k?video(a[0]+" exercise"):"");h.querySelector("p").textContent=t(how);d.append(m,h);u.append(d)});return u};
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const list=rows=>{const u=el("ul");rows.forEach(([a,b])=>{const li=el("li");li.append(el("span",0,t(a)),el("span",0,t(b)));u.append(li)});return u};
+function render(){
+ document.documentElement.lang=["en","uk","es"][L];
+ document.getElementById("title").textContent=t(UI.title);
+ const lg=document.getElementById("lang");lg.replaceChildren(...["EN","UA","ES"].map((n,i)=>{const b=el("button",0,n);b.setAttribute("aria-pressed",i===L);b.onclick=()=>{L=i;render()};return b}));
+ document.getElementById("days").replaceChildren(...DAYS.filter(d=>!d.skip).map((d,i)=>{const b=el("button",0,t(d.day));b.append(el("small",0,d.date));b.setAttribute("aria-pressed",i===D);b.onclick=()=>{D=i;render()};return b}));
+ const v=document.getElementById("view"),d=DAYS[D];v.replaceChildren();
+ v.append(el("p","note",t(UI.rule)));if(d.note)v.append(el("p","note","⚠️ "+t(d.note)));
+ v.append(el("h2",0,t(UI.warm)),rows(WARM,WARM_HOW,'w'),el("h2",0,t(UI.str)));
+ d.ex.forEach(([id,dose,w],n)=>{const key=d.date+":"+id,card=el("div","ex"+(done.has(key)?" done":""));
+  const tick=el("button","tick",done.has(key)?"✓":String(n+1));tick.setAttribute("aria-pressed",done.has(key));tick.setAttribute("aria-label",t(X[id][0]));
+  if(done.has(key))tick.style.background="var(--acc)";
+  tick.onclick=()=>{done.has(key)?done.delete(key):done.add(key);store.set("done",JSON.stringify([...done]));const y=scrollY;render();scrollTo(0,y)};
+  const det=keep(el("details"),key),s=el("summary"),row=el("div","dose");row.append(el("span",0,t(dose)),el("span","kg",t(w)));
+  s.append(el("div","name",t(X[id][0])),row);const h=el("div","how"),fk=id==="npull"?"pull":id;h.innerHTML=fig(fk)+(STEPS[id]?"<ol>"+STEPS[id][L].map(x=>"<li style=\"display:list-item;border:0;padding:2px 0\">"+x+"</li>").join("")+"</ol>":"<p></p>")+video(X[id][0][0]);if(!STEPS[id])h.querySelector("p").textContent=t(X[id][1]);if(id==="thrust")h.prepend(el("p",0,t(TXT.floor)));const body=el("div","log");if(LAST[id])body.append(el("p","note",t(TXT.last)+": "+t(LAST[id])));body.append(field(key,TXT.did));det.append(s,h,body);card.append(tick,det);v.append(card)});
+ v.append(logBox(d),el("p","note",t(UI.kgnote)),el("h2",0,t(UI.cardio)),list([[UI.cardioText,["10 min","10 хв","10 min"]]]),el("p","note",t(TXT.opt)),el("h2",0,t(UI.stretch)),rows(STR,STR_HOW,'s'))
+ {const c=el("div","how mady"),u="https://www.youtube.com/watch?v=yqeirBfn2j4";const a=(label,sec)=>`<a target="_blank" rel="noopener" href="${u}${sec?"&t="+sec+"s":""}">${label}</a>`;c.innerHTML="<p>"+a("▶ "+t(TXT.mady))+"</p><p>"+[["Cat-cow",153],["Chest opener",331],["Seated twist",508],["Reclining pigeon",597],["Lying twist",686]].map(([n,x])=>a(n,x)).join(" · ")+"</p><p></p>";c.lastChild.textContent=t(TXT.plus);v.append(c)};
+ if(L===2){v.append(el("h2",0,"Preguntas para la entrenadora"),list(ASK.map(q=>[q,""])))}
+ v.append(el("p","note",t(UI.other)));
+}
+render();
+try{if("serviceWorker" in navigator&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+</script>
+</body>
+</html>
