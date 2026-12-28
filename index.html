@@ -284,6 +284,7 @@ pilates:["Pilates","Пілатес","Pilates"],closed:["Gym closed","Зал за
 holiday:["Holiday. Rest, or log something you did.","Свято. Відпочинь або запиши, що робила.","Festivo. Descansa o anota lo que hiciste."],
 freeText:["Rest, or log something you did.","Відпочинь або запиши, що робила.","Descansa o anota lo que hiciste."],
 pilText:["After class, log how it went.","Після заняття запиши, як пройшло.","Después de clase, anota qué tal."],
+activity:["Log an activity","Записати активність","Anotar actividad"],
 logOther:["Log other training","Записати інше тренування","Anotar otro entreno"],logIt:["Log it","Записати","Anotar"],
 home:["Home","Головна","Inicio"],workout:["Workout","Тренування","Entreno"],history:["All workouts","Усі тренування","Todos los entrenos"],add:["Log","Записати","Anotar"],
 type:["What did you do?","Що ти робила?","¿Qué hiciste?"],date:["Date","Дата","Fecha"],minutes:["Minutes","Хвилини","Minutos"],effort:["How hard?","Наскільки важко?","¿Cómo de duro?"],
@@ -293,10 +294,9 @@ addEx:["+ Add exercise","+ Додати вправу","+ Añadir ejercicio"],sav
 delAsk:["Delete this training?","Видалити це тренування?","¿Borrar este entreno?"],need:["Choose or type what you did.","Обери або напиши, що ти робила.","Elige o escribe qué hiciste."],
 waiting:["Waiting to send","Чекає на надсилання","Pendiente de enviar"],min:["min","хв","min"],
 codeHelp:["The password you chose for syncing.","Пароль для синхронізації, який ти придумала.","La contraseña que elegiste para sincronizar."]});
-const TYPES=[["Pilates","Пілатес","Pilates"],["Walk","Прогулянка","Caminata"],["Home gym","Домашній зал","Gimnasio en casa"],["Bike","Велосипед","Bici"],["Stair climber","Сходи","Escaladora"],["Swim","Плавання","Natación"],["Class","Групове заняття","Clase"]];
+const TYPES=[["Pilates","Пілатес","Pilates"],["Racket sport","Ракетки","Raqueta"],["Walk","Прогулянка","Caminata"],["Home gym","Домашній зал","Gimnasio en casa"],["Bike","Велосипед","Bici"],["Stair climber","Сходи","Escaladora"],["Swim","Плавання","Natación"],["Class","Групове заняття","Clase"]];
 const TITLES={"2026-12-28":["Full body · Back","Усе тіло · Спина","Cuerpo entero · Espalda"],"2026-12-30":["Full body · Posture","Усе тіло · Постава","Cuerpo entero · Postura"]};
-const PHOTO={"2026-12-28":"monday","2026-12-30":"wednesday"};
-const PHOTOS=["monday","wednesday","pilates","other","stretch","rest"];
+const PHOTO={"2026-12-28":"strength","2026-12-30":"strength"};
 
 // ---- dates ----
 const iso=n=>{const p=v=>String(v).padStart(2,"0");return n.getFullYear()+"-"+p(n.getMonth()+1)+"-"+p(n.getDate())};
@@ -389,7 +389,7 @@ function homeView(v){
  if(d){const r=load(d.id);photo(hero,PHOTO[d.id]);
   hero.append(el("span","tag",t(TXT.gym)),el("h3",0,t(TITLES[d.id])),chips([t(TXT.dur),d.ex.length+" "+t(TXT.exercises),r.finishedAt&&t(TXT.st.fin)]));
   const go=link("pill","#"+d.id,"");go.innerHTML=`<i>${icon("go")}</i>`;go.append(el("span",0,t(r.finishedAt?TXT.openW:TXT.start)));hero.append(go);
- }else{const pil=dow===2,shut=dow===5;photo(hero,pil?"pilates":"rest");
+ }else{const pil=dow===2,shut=dow===5;photo(hero,pil?"pilates":"walking");
   hero.append(el("span","tag",t(SHORT[dow])+" · "+WEEK.find(w=>w.id===SEL).num),el("h3",0,t(pil?TXT.pilates:shut?TXT.closed:TXT.free)),el("p",0,t(pil?TXT.pilText:shut?TXT.holiday:TXT.freeText)));
   const go=link("pill","#log","");go.innerHTML=`<i>${icon("add")}</i>`;go.append(el("span",0,t(pil?TXT.logIt:TXT.logOther)));hero.append(go);
  }
@@ -398,8 +398,11 @@ function homeView(v){
  v.append(el("h2",0,t(TXT.week)));
  const scroll=el("div","scroll");
  DAYS.forEach(p=>{const a=photo(link("tile","#"+p.id,""),PHOTO[p.id]);a.append(chips([short(p.id),load(p.id).finishedAt&&"✓"]),el("strong",0,t(TITLES[p.id])));scroll.append(a)});
- const other=photo(link("tile","#log",""),"other");other.append(chips(["+"]),el("strong",0,t(TXT.logOther)));scroll.append(other);
- v.append(scroll);
+ v.append(scroll,el("h2",0,t(TXT.activity)));
+ const acts=el("div","scroll");
+ [["Pilates","pilates"],["Racket sport","racket"],["Walk","walking"]].forEach(([type,img])=>{const a=photo(link("tile","#log",""),img);a.append(chips(["+"]),el("strong",0,typeName(type)));
+  a.onclick=()=>{draft={key:"new",id:"",date:SEL,type,minutes:"",effort:"",items:[],notes:""}};acts.append(a)});
+ v.append(acts);
 }
 function extraCard(x){
  const a=link("card daycard","#log/"+x.id,"");
