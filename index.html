@@ -34,7 +34,7 @@ h2{font-size:19px;font-weight:600;margin:22px 2px 10px;letter-spacing:-.01em}
 .hero{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:10px;min-height:340px;border-radius:30px;padding:20px;margin-top:14px;text-decoration:none;color:#fff;overflow:hidden}
 .hero.slim{min-height:210px}.hero.mini{min-height:130px;margin:0 0 10px}
 .hero h3{font-size:30px;font-weight:600;line-height:1.12;margin:0;letter-spacing:-.02em;text-shadow:0 1px 12px rgba(0,0,0,.25)}.hero p{margin:0;text-shadow:0 1px 8px rgba(0,0,0,.4)}
-.tag,.chip{background:rgba(20,30,40,.34);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;padding:6px 12px;font-size:13px}
+.tag,.chip{background:rgba(20,30,40,.46);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;padding:6px 12px;font-size:13px}
 .tag{margin-bottom:auto;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .pill{display:flex;align-items:center;gap:14px;align-self:stretch;background:rgba(255,255,255,.94);color:var(--ink);border-radius:999px;padding:6px;text-decoration:none;font-weight:600}
@@ -74,6 +74,33 @@ ul{margin:0;padding:6px 16px;list-style:none}ul li{padding:8px 0;border-bottom:1
 .danger{color:#a3392f}
 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(30,45,60,.2)}
 .tabbar a{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink)}.tabbar a.on{background:var(--dark);color:#fff}
+
+select{-webkit-appearance:none;appearance:none;padding:8px 32px 8px 14px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2317212b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center}
+h1.pick{position:relative;display:inline-flex;align-items:center;gap:8px}
+h1.pick::after{content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translate(-2px,-2px)}
+h1.pick select,.wpill select{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;font-size:16px}
+.ex summary{padding:14px 40px 12px 16px;position:relative}
+.ex>details>summary::after{content:"";position:absolute;right:18px;top:22px;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg)}
+.ex>details[open]>summary::after{transform:rotate(225deg);top:26px}
+.result{color:var(--acc);font-weight:600}.ex.skip .result{color:var(--mut)}.ex.skip summary .name{color:var(--mut)}.ex.skip summary,.ex.skip .sets{opacity:1}
+.undo{display:block;margin:4px 16px 14px}
+.sets>.hero{margin-top:4px}.sets>.rows{box-shadow:none;border-color:var(--line);margin-bottom:6px}
+.swipe{position:relative;margin-bottom:6px;border-radius:14px}
+.swipe::before{content:attr(data-label);position:absolute;inset:0;border-radius:14px;background:#d98b83;color:#fff;font-weight:600;display:flex;align-items:center;padding-left:16px;opacity:0}
+.swipe.drag::before{opacity:1}.swipe.armed::before{background:#b23d33}
+.swipe .set{position:relative;margin:0;background:var(--card);touch-action:pan-y;border-radius:14px}
+.more{align-items:center}.more button{width:44px;height:36px;padding:0;font-size:20px;line-height:1}.more .note{margin:0;font-size:12px}
+.howto{margin:8px 16px 0}.howto>summary{color:var(--acc);font-weight:600;font-size:14px;padding:6px 0}.howto .how{padding:0}
+.minutes{display:flex;align-items:center;gap:10px;margin-bottom:4px}.minutes span{color:var(--mut);font-size:14px}.minutes input{width:110px}
+.widgets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.widget{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:150px;min-width:0;padding:14px;border-radius:26px;text-decoration:none;color:#fff;background:linear-gradient(160deg,#71899c 0,#465c6e 55%,#2c3d4c 100%);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 22px rgba(40,60,80,.18)}
+.wt{font-size:13px;opacity:.85}.wf{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:6px}.wf b{font-size:28px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.wpill{position:relative;font-size:11px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.16)}
+.track{position:relative;height:8px;border-radius:9px;margin:0 7px;background:linear-gradient(90deg,rgba(255,255,255,.2),#fff 55%,rgba(255,255,255,.2))}
+.track i{position:absolute;top:10px;transform:translateX(-50%);border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:10px solid #fff}
+.bars{display:flex;align-items:flex-end;gap:5px;height:44px}.bars i{flex:1;border-radius:4px;background:rgba(255,255,255,.28)}.bars i.on{background:#fff}
+.log.widget i{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.94);color:var(--ink);display:grid;place-items:center}.log.widget svg{width:26px;height:26px}.ws{font-size:12px;opacity:.8}
+ul.progress li{display:grid;grid-template-columns:1fr auto 62px;gap:10px;align-items:baseline}.progress small{color:var(--mut);text-align:right;font-size:12px}.progress small.up{color:#2f7d5c;font-weight:700}
 </style>
 </head>
 <body>
@@ -294,9 +321,18 @@ addEx:["+ Add exercise","+ Додати вправу","+ Añadir ejercicio"],sav
 delAsk:["Delete this training?","Видалити це тренування?","¿Borrar este entreno?"],need:["Choose or type what you did.","Обери або напиши, що ти робила.","Elige o escribe qué hiciste."],
 waiting:["Waiting to send","Чекає на надсилання","Pendiente de enviar"],min:["min","хв","min"],
 codeHelp:["The password you chose for syncing.","Пароль для синхронізації, який ти придумала.","La contraseña que elegiste para sincronizar."]});
-const TYPES=[["Pilates","Пілатес","Pilates"],["Racket sport","Ракетки","Raqueta"],["Walk","Прогулянка","Caminata"],["Home gym","Домашній зал","Gimnasio en casa"],["Bike","Велосипед","Bici"],["Stair climber","Сходи","Escaladora"],["Swim","Плавання","Natación"],["Class","Групове заняття","Clase"]];
+const TYPES=[["Pilates","Пілатес","Pilates"],["Padel","Падел","Pádel"],["Walk","Прогулянка","Caminata"],["Home gym","Домашній зал","Gimnasio en casa"],["Bike","Велосипед","Bici"],["Stair climber","Сходи","Escaladora"],["Swim","Плавання","Natación"],["Class","Групове заняття","Clase"]];
 const TITLES={"2026-12-28":["Full body · Back","Усе тіло · Спина","Cuerpo entero · Espalda"],"2026-12-30":["Full body · Posture","Усе тіло · Постава","Cuerpo entero · Postura"]};
 const PHOTO={"2026-12-28":"strength","2026-12-30":"strength"};
+
+Object.assign(TXT,{
+undo:["Undo","Скасувати","Deshacer"],skipped:["Skipped","Пропущено","Saltado"],cardioName:["Incline walk or bike","Ходьба під нахилом або велотренажер","Caminata inclinada o bici"],
+optional:["optional","за бажанням","opcional"],howto:["How to do it","Як виконувати","Cómo se hace"],addOne:["Add a set","Додати підхід","Añadir serie"],
+swipe:["Swipe a set right to delete it","Проведи по підходу вправо, щоб видалити","Desliza una serie a la derecha para borrarla"],
+goal:["Weekly goal","Тижнева ціль","Objetivo semanal"],thisWeek:["This week","Цей тиждень","Esta semana"],lifted:["Lifted","Піднято","Levantado"],
+progress:["Progress","Прогрес","Progreso"],noProgress:["Log your weights to see progress.","Записуй вагу, щоб бачити прогрес.","Anota los pesos para ver tu progreso."],
+firstLog:["first log","перший запис","primer registro"],logW:["Log training","Записати","Anotar"],logSub:["Pilates, padel, walk…","Пілатес, падел, прогулянка…","Pilates, pádel, paseo…"],
+chooseDay:["Choose day","Обрати день","Elegir día"],stretchName:["Stretch","Розтяжка","Estiramientos"]});
 
 // ---- dates ----
 const iso=n=>{const p=v=>String(v).padStart(2,"0");return n.getFullYear()+"-"+p(n.getMonth()+1)+"-"+p(n.getDate())};
@@ -313,7 +349,7 @@ const refresh=()=>live.forEach(f=>f());
 const extras=()=>{try{return JSON.parse(store.get("extras")||"[]")}catch(e){return[]}};
 const saveExtra=x=>store.set("extras",JSON.stringify([...extras().filter(y=>y.id!==x.id),x]));
 const shown=()=>extras().filter(x=>!x.deleted);
-const payload=(d,r)=>JSON.stringify({date:d.id,finishedAt:r.finishedAt,cardio:r.cardio,stretch:r.stretch,notes:r.notes,
+const payload=(d,r)=>JSON.stringify({date:d.id,finishedAt:r.finishedAt,cardio:r.cardio,cardioMin:r.cardioMin||"",stretch:r.stretch,notes:r.notes,
  exercises:d.ex.map(([id,sets,reps,w])=>({id,name:X[id][0][0],plan:sets+" x "+(Array.isArray(reps)?reps[0]:reps),suggested:w[0],status:r.ex[id]?.status||"",sets:(r.ex[id]?.sets||[]).filter(x=>x.kg||x.reps)}))});
 const extraPayload=x=>JSON.stringify({id:x.id,date:x.date,kind:"other",type:x.type,minutes:x.minutes,effort:x.effort,items:x.items,notes:x.notes,deleted:!!x.deleted});
 const jobs=()=>[...DAYS.map(d=>({id:d.id,get:()=>load(d.id),set:put})),...extras().map(x=>({id:x.id,get:()=>extras().find(y=>y.id===x.id),set:saveExtra}))];
@@ -368,9 +404,13 @@ function langSelect(){
  ["EN","UA","ES"].forEach((n,i)=>{const o=el("option",0,n);o.value=i;s.append(o)});s.value=L;
  s.onchange=()=>{L=Number(s.value);store.set("lang",L);render()};return s;
 }
-const topbar=(title,sub,back)=>{const h=el("header","top");
- if(back){const a=link("round",back,"");a.innerHTML=icon("back");a.setAttribute("aria-label",t(TXT.home));h.append(a)}
- const box=el("div","hello");box.append(el("h1",0,title));if(sub)box.append(el("p",0,sub));h.append(box,langSelect());return h};
+const topbar=(title,sub)=>{const h=el("header","top");const box=el("div","hello");box.append(typeof title==="string"?el("h1",0,title):title);if(sub)box.append(el("p",0,sub));h.append(box,langSelect());return h};
+// the workout title doubles as a day picker
+function dayPicker(cur){
+ const h=el("h1","pick",t(cur.day)+" · "+cur.date),sel=el("select");sel.setAttribute("aria-label",t(TXT.chooseDay));
+ WEEK.forEach(w=>{const d=DAYS.find(d=>d.id===w.id),o=el("option",0,t(SHORT[w.dow])+" "+w.num+" · "+t(d?TITLES[d.id]:w.dow===2?TXT.pilates:w.dow===5?TXT.closed:TXT.free));o.value=w.id;sel.append(o)});
+ sel.value=cur.id;sel.onchange=()=>{SEL=sel.value;location.hash=DAYS.some(d=>d.id===SEL)?SEL:""};h.append(sel);return h;
+}
 const rows=(items,prefix)=>{const u=el("div","rows");items.forEach((it,i)=>{const d=keep(el("details"),prefix+i),m=el("summary"),h=el("div","how");m.append(el("span",0,t(it.name)),el("span",0,t(it.dose)));h.innerHTML=fig(it.fig)+"<p></p>"+(it.link||"");h.querySelector("p").textContent=t(it.how);d.append(m,h);u.append(d)});return u};
 const choice=(value,set)=>{const c=el("div","act");[["done",TXT.done],["skip",TXT.skip]].forEach(([v,label])=>{const b=el("button",v,t(label));b.setAttribute("aria-pressed",value===v);b.onclick=()=>{set(value===v?"":v);again()};c.append(b)});return c};
 const setText=(x,unit)=>(unit?(x.kg==="0"?t(TXT.noWeight):x.kg?x.kg+" "+t(UNIT.kg):"?")+" ":"")+"× "+(x.reps||"?");
@@ -394,13 +434,14 @@ function homeView(v){
   const go=link("pill","#log","");go.innerHTML=`<i>${icon("add")}</i>`;go.append(el("span",0,t(pil?TXT.logIt:TXT.logOther)));hero.append(go);
  }
  v.append(hero,syncPanel());
+ v.append(widgets(goalWidget(),logWidget()));
  const logged=shown().filter(x=>x.date===SEL);logged.forEach(x=>v.append(extraCard(x)));
  v.append(el("h2",0,t(TXT.week)));
  const scroll=el("div","scroll");
  DAYS.forEach(p=>{const a=photo(link("tile","#"+p.id,""),PHOTO[p.id]);a.append(chips([short(p.id),load(p.id).finishedAt&&"✓"]),el("strong",0,t(TITLES[p.id])));scroll.append(a)});
  v.append(scroll,el("h2",0,t(TXT.activity)));
  const acts=el("div","scroll");
- [["Pilates","pilates"],["Racket sport","racket"],["Walk","walking"]].forEach(([type,img])=>{const a=photo(link("tile","#log",""),img);a.append(chips(["+"]),el("strong",0,typeName(type)));
+ [["Pilates","pilates"],["Padel","racket"],["Walk","walking"]].forEach(([type,img])=>{const a=photo(link("tile","#log",""),img);a.append(chips(["+"]),el("strong",0,typeName(type)));
   a.onclick=()=>{draft={key:"new",id:"",date:SEL,type,minutes:"",effort:"",items:[],notes:""}};acts.append(a)});
  v.append(acts);
 }
@@ -413,32 +454,100 @@ function extraCard(x){
 }
 const typeName=n=>{const m=TYPES.find(x=>x[0]===n);return m?t(m):n};
 
+// ---- stats ----
+const unitOf={};DAYS.forEach(d=>d.ex.forEach(x=>unitOf[x[0]]=x[4]));
+const num=v=>parseFloat(String(v).replace(",","."))||0;
+function records(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("rec:"))out.push(load(k.slice(4)))}}catch(e){}return out.sort((a,b)=>a.id.localeCompare(b.id))}
+// dumbbells and leg press sides count twice
+const liftedIn=r=>Object.entries(r.ex).reduce((sum,[id,e])=>e.status==="skip"?sum:sum+e.sets.reduce((a,x)=>a+num(x.kg)*num(x.reps)*(unitOf[id]==="hand"||unitOf[id]==="side"?2:1),0),0);
+const widgets=(...w)=>{const g=el("div","widgets");g.append(...w);return g};
+const widget=title=>{const w=el("div","widget");w.append(el("span","wt",title));return w};
+function goalWidget(){
+ const ids=WEEK.map(w=>w.id),goal=Number(store.get("goal"))||4;
+ const n=DAYS.filter(d=>ids.includes(d.id)&&load(d.id).finishedAt).length+shown().filter(x=>ids.includes(x.date)).length;
+ const w=widget(t(TXT.goal)),track=el("div","track"),mark=el("i");mark.style.left=Math.min(100,n/goal*100)+"%";track.append(mark);
+ const foot=el("div","wf"),pick=el("span","wpill",t(TXT.thisWeek)+" ▾"),sel=el("select");sel.setAttribute("aria-label",t(TXT.goal));
+ [2,3,4,5,6].forEach(v=>{const o=el("option",0,t(TXT.goal)+": "+v);o.value=v;sel.append(o)});sel.value=goal;sel.onchange=()=>{store.set("goal",sel.value);again()};pick.append(sel);
+ foot.append(el("b",0,n+"/"+goal),pick);w.append(track,foot);return w;
+}
+function liftWidget(){
+ const by=WEEK.map(w=>records().filter(r=>r.id===w.id).reduce((a,r)=>a+liftedIn(r),0)),total=by.reduce((a,b)=>a+b,0),max=Math.max(...by,1);
+ const w=widget(t(TXT.lifted)),bars=el("div","bars");by.forEach((v,i)=>{const b=el("i",v?"on":"");b.style.height=(v?25+75*v/max:18)+"%";b.title=t(SHORT[WEEK[i].dow]);bars.append(b)});
+ const foot=el("div","wf");foot.append(el("b",0,Math.round(total).toLocaleString("en-US")+" "+t(UNIT.kg)),el("span","wpill",t(TXT.thisWeek)));w.append(bars,foot);return w;
+}
+function logWidget(){const a=link("widget log","#log",""),i=el("i");i.innerHTML=icon("add");a.append(el("span","wt",t(TXT.logW)),i,el("span","ws",t(TXT.logSub)));return a}
+function progressCard(){
+ const seen={};
+ records().forEach(r=>Object.entries(r.ex).forEach(([id,e])=>{if(!X[id]||e.status==="skip")return;const sets=e.sets.filter(x=>x.kg||x.reps);if(!sets.length)return;
+  const weighted=unitOf[id]!=="",best=Math.max(...sets.map(x=>num(weighted?x.kg:x.reps)));(seen[id]=seen[id]||[]).push({best,weighted})}));
+ const list=Object.entries(seen);
+ if(!list.length)return el("p","note",t(TXT.noProgress));
+ const u=el("ul","progress");
+ list.forEach(([id,h])=>{const last=h[h.length-1],prev=h[h.length-2],diff=prev?Math.round((last.best-prev.best)*10)/10:null;
+  const li=el("li");li.append(el("span",0,t(X[id][0])),el("b",0,!last.weighted?"× "+last.best:last.best?last.best+" "+t(UNIT.kg):t(["no weight","без ваги","sin peso"])),el("small",diff>0?"up":"",diff===null?t(TXT.firstLog):diff>0?"▲ "+diff:diff<0?"▼ "+-diff:"="));u.append(li)});
+ return u;
+}
+
 // ---- planned workout ----
+// drag a set to the right to delete it
+function swipeable(wrap,row,onDelete){
+ let x0=null,y0=0,dx=0,drag=false;
+ const reset=()=>{x0=null;row.style.transform="";wrap.classList.remove("drag","armed")};
+ row.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY;dx=0;drag=false});
+ row.addEventListener("pointermove",e=>{if(x0===null)return;dx=e.clientX-x0;const dy=e.clientY-y0;
+  if(!drag){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){x0=null;return}if(dx<14)return;drag=true;row.setPointerCapture(e.pointerId);document.activeElement?.blur();wrap.classList.add("drag")}
+  row.style.transform=`translateX(${Math.max(0,dx)}px)`;wrap.classList.toggle("armed",dx>90)});
+ row.addEventListener("pointerup",()=>{if(x0===null)return;const go=drag&&dx>90;reset();if(go)onDelete()});
+ row.addEventListener("pointercancel",reset);
+}
+// one collapsible card: once done or skipped it shrinks to a summary and the buttons go away
+function card({key,title,dose,right,status,summary,fill,setStatus}){
+ const c=el("div","ex "+status),det=keep(el("details"),key),head=el("summary"),line=el("div","dose");
+ if(status)line.append(el("span","result",status==="done"?"✓ "+(summary||t(TXT.done).replace("✓ ","")):t(TXT.skipped)));
+ else line.append(el("span",0,dose),el("span","kg",right));
+ head.append(el("div","name",title),line);det.append(head);fill(det);
+ if(status){const u=el("button","ghost undo",t(TXT.undo));u.onclick=()=>{setStatus("");open.add(key);again()};det.append(u)}
+ else det.append(choice("",v=>{setStatus(v);open.delete(key)}));
+ c.append(det);return c;
+}
+function summarise(sets,unit){
+ const f=sets.filter(x=>x.kg||x.reps).map(x=>setText(x,unit));
+ if(!f.length)return "";
+ return f.every(v=>v===f[0])?f.length+" sets · "+f[0]:f.join(", ");
+}
 function exCard(d,[id,nSets,reps,w,unit],n){
  const r=load(d.id),e=r.ex[id]||{status:"",sets:[]};
  const sets=e.sets.length?e.sets.map(x=>({...x})):Array.from({length:nSets},()=>({kg:"",reps:""}));
- const card=el("div","ex "+e.status),key=d.id+":"+id;
  const change=fn=>{edit(d.id,rec=>{const x=rec.ex[id]||(rec.ex[id]={status:"",sets:[]});fn(x)});refresh()};
- const det=keep(el("details"),key),s=el("summary"),dose=el("div","dose");
- dose.append(el("span",0,nSets+" × "+t(reps)),el("span","kg",t(w)));s.append(el("div","name",(n+1)+". "+t(X[id][0])),dose);
- const h=el("div","how");h.innerHTML=fig(id)+(STEPS[id]?"<ol>"+STEPS[id][L].map(x=>"<li>"+x+"</li>").join("")+"</ol>":"<p></p>")+video(X[id][0][0]);
- if(!STEPS[id])h.querySelector("p").textContent=t(X[id][1]);
- det.append(s,h);card.append(det);
- const box=el("div","sets");
- if(id==="thrust")box.append(el("p","note",t(TXT.floor)));
- const prev=lastTime(d,id,unit);if(prev)box.append(el("p","note",t(TXT.last)+": "+prev));
- const cls="set"+(unit?"":" noweight");
- const head=el("div",cls+" head");head.append(el("span"),...(unit?[el("span",0,t(UNIT[unit]))]:[]),el("span",0,t(TXT.reps)));box.append(head);
- sets.forEach((set,i)=>{const row=el("div",cls);row.append(el("span",0,i+1));
-  (unit?["kg","reps"]:["reps"]).forEach(f=>{const inp=el("input");inp.inputMode=f==="kg"?"decimal":"numeric";inp.value=set[f];inp.setAttribute("aria-label",t(X[id][0])+" "+(i+1)+" "+(f==="kg"?t(UNIT[unit]):t(TXT.reps)));
-   inp.oninput=()=>{set[f]=inp.value.trim().slice(0,12);change(x=>x.sets=sets)};row.append(inp)});
-  box.append(row)});
- const more=el("div","more"),add=el("button",0,t(TXT.addSet)),del=el("button",0,t(TXT.delSet));
- add.onclick=()=>{const p=sets[sets.length-1]||{kg:"",reps:""};sets.push({...p});change(x=>x.sets=sets);again()};
- del.onclick=()=>{if(sets.length>1){sets.pop();change(x=>x.sets=sets);again()}};
- more.append(add,del);box.append(more);
- card.append(box,choice(e.status,v=>change(x=>x.status=v)));
- return card;
+ return card({key:d.id+":"+id,title:(n+1)+". "+t(X[id][0]),dose:nSets+" × "+t(reps),right:t(w),status:e.status,
+  summary:summarise(e.sets,unit).replace("sets",t(["sets","підходи","series"])),setStatus:v=>change(x=>x.status=v),
+  fill:det=>{
+   const box=el("div","sets");
+   if(id==="thrust")box.append(el("p","note",t(TXT.floor)));
+   const prev=lastTime(d,id,unit);if(prev)box.append(el("p","note",t(TXT.last)+": "+prev));
+   const cls="set"+(unit?"":" noweight");
+   const h=el("div",cls+" head");h.append(el("span"),...(unit?[el("span",0,t(UNIT[unit]))]:[]),el("span",0,t(TXT.reps)));box.append(h);
+   sets.forEach((set,i)=>{const wrap=el("div","swipe"),row=el("div",cls);wrap.dataset.label=t(TXT.del);row.append(el("span",0,i+1));
+    (unit?["kg","reps"]:["reps"]).forEach(f=>{const inp=el("input");inp.inputMode=f==="kg"?"decimal":"numeric";inp.value=set[f];inp.setAttribute("aria-label",t(X[id][0])+" "+(i+1)+" "+(f==="kg"?t(UNIT[unit]):t(TXT.reps)));
+     inp.oninput=()=>{set[f]=inp.value.trim().slice(0,12);change(x=>x.sets=sets)};row.append(inp)});
+    swipeable(wrap,row,()=>{sets.length>1?sets.splice(i,1):sets.splice(0,1,{kg:"",reps:""});change(x=>x.sets=sets);again()});
+    wrap.append(row);box.append(wrap)});
+   const more=el("div","more"),add=el("button",0,"+");add.setAttribute("aria-label",t(TXT.addOne));
+   add.onclick=()=>{const p=sets[sets.length-1]||{kg:"",reps:""};sets.push({...p});change(x=>x.sets=sets);again()};
+   more.append(add,el("span","note",t(TXT.swipe)));box.append(more);
+   const how=keep(el("details","howto"),d.id+":"+id+":how"),hs=el("summary",0,t(TXT.howto)+" ⓘ"),b=el("div","how");
+   b.innerHTML=fig(id)+(STEPS[id]?"<ol>"+STEPS[id][L].map(x=>"<li>"+x+"</li>").join("")+"</ol>":"<p></p>")+video(X[id][0][0]);
+   if(!STEPS[id])b.querySelector("p").textContent=t(X[id][1]);
+   how.append(hs,b);det.append(box,how);
+  }});
+}
+function cardioCard(d){
+ const r=load(d.id);
+ return card({key:d.id+":cardio",title:t(TXT.cardioName),dose:t(mins(10)),right:t(TXT.optional),status:r.cardio,
+  summary:r.cardioMin?r.cardioMin+" "+t(TXT.min):"",setStatus:v=>edit(d.id,rec=>rec.cardio=v),
+  fill:det=>{const box=el("div","sets");box.append(el("p","note",t(UI.cardioText)+". "+t(TXT.opt)));
+   const l=el("label","minutes"),i=el("input");i.inputMode="numeric";i.value=r.cardioMin||"";i.placeholder="10";i.oninput=()=>{edit(d.id,rec=>rec.cardioMin=i.value.trim().slice(0,4));refresh()};
+   l.append(el("span",0,t(TXT.minutes)),i);box.append(l);det.append(box)}});
 }
 function finishBox(d){
  const f=el("div","finish"),r0=load(d.id);
@@ -456,17 +565,18 @@ function finishBox(d){
 }
 function dayView(v,d){
  const r=load(d.id);
- v.append(topbar(t(d.day)+" · "+d.date,r.finishedAt?t(TXT.st.fin):"","#"));
+ v.append(topbar(dayPicker(d),r.finishedAt?t(TXT.st.fin):""));
  const hero=photo(el("section","hero slim"),PHOTO[d.id]);hero.append(el("span","tag",t(TXT.gym)),el("h3",0,t(TITLES[d.id])),chips([t(TXT.dur),d.ex.length+" "+t(TXT.exercises)]));
  v.append(hero,el("p","note",t(UI.rule)));
  v.append(el("h2",0,t(UI.warm)),rows(WARM.map(([name,dose],i)=>{const [f,how]=WARM_HOW[i];return{name,dose,fig:f,how,link:f?video(name[0]+" exercise"):""}}),"w"),el("h2",0,t(UI.str)));
  d.ex.forEach((x,n)=>v.append(exCard(d,x,n)));
- const block=key=>choice(r[key],val=>edit(d.id,rec=>rec[key]=val));
- v.append(el("h2",0,t(UI.cardio)));const c=el("div","rows"),p=el("div","plain");p.append(el("span",0,t(UI.cardioText)),el("span",0,t(mins(10))));c.append(p);
- v.append(c,el("p","note",t(TXT.opt)),block("cardio"));
+ v.append(el("h2",0,t(UI.cardio)),cardioCard(d));
  v.append(el("h2",0,t(UI.stretch)));
  const s=photo(link("hero mini",YT,""),"stretch");s.target="_blank";s.rel="noopener";s.append(el("span","tag","▶ YouTube"),el("p",0,t(TXT.mady)));
- v.append(s,rows(STRETCH.map(([name,dose,f,at,how])=>({name,dose,fig:f,how,link:at?`<a target="_blank" rel="noopener" href="${YT}&t=${at}s">${t(TXT.watchAt)}</a>`:video(name[0])})),"s"),block("stretch"));
+ const list=rows(STRETCH.map(([name,dose,f,at,how])=>({name,dose,fig:f,how,link:at?`<a target="_blank" rel="noopener" href="${YT}&t=${at}s">${t(TXT.watchAt)}</a>`:video(name[0])})),"s");
+ const setStretch=v=>edit(d.id,rec=>rec.stretch=v);
+ if(r.stretch)v.append(card({key:d.id+":stretch",title:t(TXT.stretchName),dose:"",right:"",status:r.stretch,summary:"",setStatus:setStretch,fill:det=>{const box=el("div","sets");box.append(s,list);det.append(box)}}));
+ else v.append(s,list,choice("",setStretch));
  if(L===2){const u=el("ul");ASK.forEach(q=>u.append(el("li",0,q)));v.append(el("h2",0,"Preguntas para la entrenadora"),u)}
  v.append(finishBox(d));
 }
@@ -477,7 +587,7 @@ function logView(v,id){
  const key=id||"new";
  if(!draft||draft.key!==key){const x=id&&shown().find(x=>x.id===id);draft={key,...(x?JSON.parse(JSON.stringify(x)):{id:"",date:SEL,type:new Date(SEL+"T12:00").getDay()===2?"Pilates":"",minutes:"",effort:"",items:[],notes:""})}}
  const x=draft;
- v.append(topbar(t(TXT.logOther),"","#"));
+ v.append(topbar(t(TXT.logOther)));
  const f=el("div","card form");
  const field=(label,node)=>{const l=el("label");l.append(el("span",0,t(label)),node);f.append(l);return node};
  const input=(value,type,set,max)=>{const i=el("input");i.type=type;i.value=value;i.oninput=()=>set(i.value.slice(0,max||60));return i};
@@ -506,7 +616,7 @@ function logView(v,id){
 
 // ---- all workouts ----
 function allView(v){
- v.append(topbar(t(TXT.history),"","#"),syncPanel());
+ v.append(topbar(t(TXT.history)),syncPanel(),widgets(goalWidget(),liftWidget()),el("h2",0,t(TXT.progress)),progressCard(),el("h2",0,t(TXT.history)));
  const items=DAYS.map(d=>{const r=load(d.id),vals=d.ex.map(([id])=>r.ex[id]).filter(Boolean);
   const st=r.queued?"wait":r.finishedAt?"fin":vals.some(x=>x.status||x.sets.some(s=>s.kg||s.reps))?"going":"new";
   const n=s=>vals.filter(x=>x.status===s).length;
@@ -534,7 +644,10 @@ addEventListener("hashchange",()=>{render();scrollTo(0,0)});
 addEventListener("online",flush);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)flush()});
 seed();render();flush();
-try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+// no offline cache on localhost, so edits show at once
+try{if("serviceWorker" in navigator){
+ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))navigator.serviceWorker.getRegistrations().then(a=>a.forEach(r=>r.unregister()));
+ else navigator.serviceWorker.register("sw.js").catch(()=>{})}}catch(e){}
 </script>
 </body>
 </html>

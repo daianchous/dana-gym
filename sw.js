@@ -1,5 +1,5 @@
 // Serves the saved copy first (works with no signal), then refreshes it when online.
-const CACHE="workouts-v4";
+const CACHE="workouts-v6";
 const PHOTOS=["strength","pilates","racket","walking","stretch"];
 const FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-512.png"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES).then(()=>Promise.allSettled(PHOTOS.map(p=>c.add("photos/"+p+".jpg"))))))});
