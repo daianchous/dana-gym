@@ -8,7 +8,6 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>This week's workouts</title>
-<meta name="claude:search" content="A phone-friendly gym plan for one week: the week's workout days with sets, reps and suggested starting weights. Tap an exercise to see how to do it and mark it done. Switches between English, Ukrainian and Spanish.">
 <style>
 :root{--bg:#f6f4f1;--card:#fff;--ink:#1e1b18;--mut:#6f6861;--acc:#0f6b5c;--line:#e4dfd8}
 @media(prefers-color-scheme:dark){:root{--bg:#141312;--card:#1f1d1b;--ink:#f2efea;--mut:#a9a19a;--acc:#5cc7b2;--line:#35312d}}
@@ -42,18 +41,44 @@ li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-conten
 .rows summary span:last-child,.rows .plain span:last-child{color:var(--mut);text-align:right;flex:none}
 .log{padding:0 12px 10px}.log .note{margin:0 0 6px}input,textarea{font:inherit;width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .copy{width:100%;padding:12px;margin-top:8px;font-weight:600}.done .log{opacity:.45}.mady{padding:10px 2px 0}
+.ex{display:block}summary .name{font-size:17px}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px}
+.nav{display:inline-block;margin:10px 2px 0;color:var(--acc);font-weight:600;padding:6px 0}
+h2.dayname{font-size:18px;text-transform:none;letter-spacing:0;color:var(--ink);margin-top:10px}
+.how li{display:list-item;border:0;padding:2px 0}
+.sets{padding:0 12px}.sets .note{margin:0 0 6px}
+.set{display:grid;grid-template-columns:24px 1fr 1fr;gap:8px;align-items:center;margin-bottom:6px}.set.noweight{grid-template-columns:24px 1fr}
+.set.head{font-size:12px;color:var(--mut);margin-bottom:2px}
+.more{display:flex;gap:8px}.more button{padding:4px 12px;font-size:13px;min-height:32px;background:none;color:var(--mut)}
+.act{display:flex;gap:8px;padding:10px 12px 12px}.act button{flex:1;min-height:44px;font-weight:600;background:var(--bg)}
+.act button[aria-pressed=true]{background:var(--acc)}.act button.skip[aria-pressed=true]{background:var(--mut);border-color:var(--mut)}
+.ex.done{border-color:var(--acc)}.ex.skip summary,.ex.skip .sets{opacity:.45}.ex.done summary{opacity:1}
+#view>.act{padding:8px 0 0}#view>.act button{background:var(--card)}#view>.act button[aria-pressed=true]{background:var(--acc)}#view>.act button.skip[aria-pressed=true]{background:var(--mut)}
+.video{margin:0 2px 8px;font-size:14px}.video a{color:var(--acc);font-weight:600}
+.finish{margin-top:22px}.finish input{margin-bottom:8px}.big{width:100%;padding:14px;font-weight:700;font-size:17px;background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.daycard{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.daycard strong,.daycard span,.daycard small{display:block}.daycard span{color:var(--acc);font-weight:600;font-size:14px}.daycard small{color:var(--mut);margin-top:3px}.daycard.fin{border-color:var(--acc)}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><h1 id="title"></h1><div class="lang" id="lang"></div></div>
-<div class="days" id="days"></div>
+<div class="top"><h1 id="title"></h1><select id="lang" aria-label="Language"><option value="0">EN</option><option value="1">UA</option><option value="2">ES</option></select></div>
+<a class="nav" id="nav" href="#all"></a>
 <div id="view"></div>
 </main>
 <script>
 // Stick-figure animations. Points: head shoulder hip knee foot elbow hand [knee2 foot2 elbow2 hand2]
 const stand="60 16 60 28 60 53 60 71 60 90 62 42 62 55";
 const FIG={
+sidebend:{front:1,two:1,a:"60 36 60 50 60 78 84 86 56 89 74 30 72 14 36 86 64 89 46 70 36 89",b:"44 46 50 56 60 78 84 86 56 89 52 32 30 28 36 86 64 89 34 74 22 89"},
+rollup:{a:"88 76 76 66 46 62 46 90 26 90 76 78 76 90",b:"82 88 72 82 44 80 62 90 40 89 88 89 104 90",m:["61 40","57 72"]},
+crossfold:{a:"46 42 46 54 46 84 68 86 50 89 56 70 66 80",b:"80 82 69 77 46 84 68 86 50 89 84 88 100 89"},
+opener:{a:"42 38 42 50 52 84 70 62 86 90 32 70 24 90",b:"28 40 38 50 52 84 70 62 86 90 28 70 22 90",m:["47 67","54 62"]},
+butterfly:{a:"46 42 46 54 46 84 68 72 62 89 54 72 62 86",b:"76 78 66 72 46 84 68 76 62 89 70 88 62 89"},
+seatfold:{a:"32 42 32 54 34 86 64 88 96 88 42 70 56 82",b:"72 70 61 69 34 86 64 88 96 86 76 81 92 84"},
+twist:{front:1,two:1,a:"60 28 60 42 60 82 74 62 50 90 74 58 68 72 86 87 108 89 46 66 36 90",b:"52 28 58 42 60 82 74 62 50 90 78 52 86 68 86 87 108 89 40 62 28 90"},
+lietwist:{a:"18 82 30 84 60 84 62 60 82 62 40 76 52 72",b:"18 82 30 84 60 84 76 84 94 90 30 70 22 58"},
+rest:{a:"18 84 30 86 60 86 80 87 102 88 44 90 58 90",b:"18 84 30 86 60 86 80 87 102 88 44 90 58 90",m:["45 80","45 88"]},
 leg:{a:"22 40 30 50 46 70 58 48 72 58 38 66 48 72",b:"22 40 30 50 46 70 68 56 90 44 38 66 48 72",w:"plat",bg:"M18 44L44 76H60"},
 csrow:{a:"82 30 72 40 50 62 44 76 36 90 72 56 72 70",b:"82 30 72 40 50 62 44 76 36 90 58 44 66 56",w:"db",bg:"M52 68L78 46M66 57V90"},
 thrust:{a:"22 52 32 60 52 82 70 62 76 90 40 72 50 78",b:"20 54 32 60 56 62 76 62 76 90 42 62 54 58",w:"hip",bg:"M14 66H34M18 66V90M32 66V90"},
@@ -131,17 +156,13 @@ const video=name=>`<a target="_blank" rel="noopener" href="https://www.youtube.c
 </script>
 <script>
 // Each text is [English, Ukrainian, Spanish]
-let L=0;
-const t=a=>Array.isArray(a)?a[L]:a;
 const UI={title:["Week 1","Тиждень 1","Semana 1"],
 rule:["2 sets of each. Finish with 3–4 reps still in you. Rest 60–90 s. Tap a name to see how.","По 2 підходи. Закінчуй, коли в запасі ще 3–4 повторення. Відпочинок 60–90 с. Торкнися назви, щоб побачити техніку.","2 series de cada uno. Termina pudiendo hacer 3–4 repeticiones más. Descansa 60–90 s. Toca el nombre para ver cómo."],
-kgnote:["Weights are starting guesses. Too easy: go heavier. Form slips: go lighter.","Вага — це орієнтир для старту. Занадто легко — бери більше. Ламається техніка — бери менше.","Los pesos son orientativos. Muy fácil: sube. Si pierdes la técnica: baja."],
 warm:["1. Warm-up · 8 min","1. Розминка · 8 хв","1. Calentamiento · 8 min"],
 str:["2. Strength","2. Силова","2. Fuerza"],
 cardio:["3. Cardio · 10 min","3. Кардіо · 10 хв","3. Cardio · 10 min"],
 stretch:["4. Stretch · 15 min","4. Розтяжка · 15 хв","4. Estiramientos · 15 min"],
-cardioText:["Incline walk or bike, easy enough to talk","Ходьба під нахилом або велотренажер, щоб можна було розмовляти","Caminata inclinada o bici, a ritmo de poder hablar"],
-other:["Tuesday: Pilates. Thursday and weekend: free.","Вівторок: пілатес. Четвер і вихідні: вільно.","Martes: pilates. Jueves y fin de semana: libre."]};
+cardioText:["Incline walk or bike, easy enough to talk","Ходьба під нахилом або велотренажер, щоб можна було розмовляти","Caminata inclinada o bici, a ritmo de poder hablar"]};
 const kg=v=>[v+" kg",v+" кг",v+" kg"], each=v=>[v+" kg each",v+" кг у кожну руку",v+" kg cada una"], body=["body weight","вага тіла","peso corporal"];
 const side=r=>[r+" each side",r+" на кожен бік",r+" por lado"];
 const X={
@@ -165,59 +186,210 @@ yraise:[["Incline Y raise","Підйом рук буквою Y на похилі
 kpress:[["Half-kneeling dumbbell press","Жим гантелі стоячи на одному коліні","Press con mancuerna en media rodilla"],["Ribs down, press up and slightly forward. Don't arch your back.","Ребра вниз, тисни вгору й трохи вперед. Не прогинай поперек.","Costillas abajo, empuja arriba y algo adelante. Sin arquear la espalda."]],
 plank:[["Side plank","Бокова планка","Plancha lateral"],["From your knees. Straight line from shoulder to knee.","З колін. Пряма лінія від плеча до коліна.","Desde las rodillas. Línea recta de hombro a rodilla."]],
 carry:[["Suitcase carry","Ходьба з гантеллю в одній руці","Paseo con mancuerna en una mano"],["Walk tall without leaning to the side.","Іди рівно, не нахиляючись убік.","Camina erguida sin inclinarte."]]};
-const DAYS=[
-{dow:1,day:["Mon","Пн","Lun"],date:"28.12",ex:[["leg","2 × 10",["+5 kg each side","+5 кг з кожного боку","+5 kg por lado"]],["csrow","2 × 10–12",each("5–6")],["pull","2 × 10",kg("13–15")],["incpress","2 × 10",each("5–6")],["face","2 × 15",kg("5–7.5")],["bug",side("2 × 6"),body],["thrust","2 × 10",kg("20–30")]]},
-{dow:3,day:["Wed","Ср","Mié"],date:"30.12",ex:[["rdl","2 × 10",each("6–8")],["crow","2 × 10–12",kg("13–18")],["goblet","2 × 10",kg("8–12")],["rev","2 × 15",kg("5–10")],["chest","2 × 10",kg("5–10")],["ext","2 × 12",body],["pallof",side("2 × 10"),kg("2.5–5")]]},
-{dow:5,skip:true,day:["Fri","Пт","Vie"],date:"01.01",note:["1 January is a holiday: check the gym is open.","1 січня — свято: перевір, чи працює зал.","El 1 de enero es festivo: comprueba que el gimnasio abre."],ex:[["thrust","2 × 10",kg("20–30")],["orow",side("2 × 10"),kg("5–7")],["leg","2 × 12",kg("35–50")],["npull","2 × 12",kg("13–15")],["yraise","2 × 12",each("1–2")],["kpress",side("2 × 10"),kg("4–6")],["plank",side("2 × 20 s"),body],["carry",side("2 × 30 m"),kg("12–16")]]}];
 const WARM=[[["Quick walk (curved treadmill is fine)", "Швидка ходьба (можна на вигнутій доріжці)", "Caminata rápida (vale la cinta curva)"], ["5 min", "5 хв", "5 min"]], [["Arm circles", "Кола руками", "Círculos de brazos"], "10 + 10"], [["Leg swings", "Махи ногами", "Balanceos de pierna"], "10 + 10"], [["Cat-cow", "«Кішка-корова»", "Gato-vaca"], "8"], [["Glute bridge", "Сідничний місток", "Puente de glúteos"], "10"], [["Band pull-apart", "Розтягування гумки в сторони", "Abrir banda elástica"], "15"], [["Light set of your first exercise", "Легкий підхід першої вправи", "Serie ligera del primer ejercicio"], "1 × 10"]];
 const WARM_HOW=[["walk", ["Easy to quick pace, just to get warm.", "Від легкого до швидкого темпу, щоб зігрітися.", "De suave a rápido, para entrar en calor."]], ["circles", ["Big slow circles, forward then backward.", "Великі повільні кола вперед, потім назад.", "Círculos grandes y lentos, adelante y atrás."]], ["swings", ["Hold something. Swing each leg forward and back.", "Тримайся за опору. Махай кожною ногою вперед-назад.", "Sujétate. Balancea cada pierna adelante y atrás."]], ["catcow", ["On hands and knees. Breathe out and round your back, breathe in and let it dip.", "Навкарачки. Видих — округли спину, вдих — м'яко прогнись.", "A cuatro patas. Espira y redondea la espalda, inspira y arquéala."]], ["bridge", ["On your back, knees bent. Lift hips, squeeze glutes 1 s, lower.", "На спині, коліна зігнуті. Підніми таз, стисни сідниці на 1 с, опусти.", "Boca arriba, rodillas dobladas. Sube la cadera, aprieta 1 s y baja."]], ["apart", ["Arms straight ahead, stretch the band out and squeeze your shoulder blades.", "Руки прямо, розтягни гумку в сторони й зведи лопатки.", "Brazos al frente, abre la banda y junta las escápulas."]], ["", ["About half the weight, slow and controlled.", "Приблизно половина ваги, повільно й контрольовано.", "Con la mitad del peso, despacio."]]];
-const STR=[[["Doorway chest stretch","Розтяжка грудей у дверях","Pecho en el marco de la puerta"],"2 × 30 s"],[["Upper back over foam roller","Прогин верхньої спини на ролику","Espalda alta sobre rodillo"],"8 ×"],[["Child's pose with side reach","Поза дитини з нахилом убік","Postura del niño con giro lateral"],"3 × 30 s"],[["Thread the needle","«Протягни голку»","Enhebrar la aguja"],"2 × 5"],[["Upper neck, very gently","Шия, дуже м'яко","Cuello, muy suave"],"2 × 20 s"],[["Hip flexor stretch","Згиначі стегна","Flexores de cadera"],"2 × 30 s"],[["Figure four","«Четвірка» лежачи","Figura cuatro"],"45 s"],[["Hamstrings with strap","Задня поверхня стегна з ременем","Isquiotibiales con banda"],"45 s"]];
-const STR_HOW=[["door", ["Forearm on the door frame, elbow at shoulder height. Step through gently until your chest stretches.", "Передпліччя на одвірку, лікоть на рівні плеча. М'яко подайся вперед, доки не відчуєш розтяг грудей.", "Antebrazo en el marco, codo a la altura del hombro. Avanza suave hasta notar el pecho."]], ["roller", ["Roller under your shoulder blades, hands behind your head, hips on the floor. Lean back, come up.", "Ролик під лопатками, руки за головою, таз на підлозі. Прогнись назад і повернись.", "Rodillo bajo las escápulas, manos en la nuca, cadera en el suelo. Extiende y vuelve."]], ["child", ["Kneel, sit back to your heels, arms long. Then walk your hands to one side, then the other.", "Стань на коліна, сядь на п'яти, руки вперед. Потім переведи руки в один бік, тоді в інший.", "De rodillas, siéntate en los talones con brazos largos. Lleva las manos a un lado y al otro."]], ["needle", ["On hands and knees. Slide one arm under your body, then open it up to the ceiling.", "Навкарачки. Проведи руку під тілом, потім розкрий її до стелі.", "A cuatro patas. Pasa un brazo por debajo y luego ábrelo al techo."]], ["neck", ["Sit tall, ear towards shoulder. Rest your hand on your head; don't pull.", "Сиди рівно, вухо до плеча. Руку просто поклади на голову, не тягни.", "Sentada erguida, oreja al hombro. Apoya la mano, sin tirar."]], ["hipflex", ["One knee on a mat, other foot in front. Tuck your pelvis, then shift forward a little.", "Одне коліно на килимку, друга стопа попереду. Підкрути таз і трохи подайся вперед.", "Una rodilla en la colchoneta, el otro pie delante. Mete la pelvis y avanza un poco."]], ["four", ["On your back, ankle on the other knee. Pull that leg towards you.", "На спині, щиколотка на протилежному коліні. Притягни ногу до себе.", "Boca arriba, tobillo sobre la otra rodilla. Acerca la pierna."]], ["ham", ["On your back, strap around one foot. Raise the straight leg until you feel a mild pull.", "На спині, ремінь на стопі. Піднімай пряму ногу до легкого натягу.", "Boca arriba, banda en un pie. Sube la pierna recta hasta un tirón suave."]]];
 const ASK=["¿Me enseñas a hacer este ejercicio?","¿Lo estoy haciendo bien?","¿Qué peso me recomiendas?","Esta máquina no la encuentro. ¿Qué puedo hacer en su lugar?","Me duele aquí."];
-const now=new Date().getDay();
-let D=now<=1?0:1;
-const open=new Set();
-const LAST={leg:["3 × 12, no plates","3 × 12, без дисків","3 × 12, sin discos"],csrow:"3 × 12 · 5 kg",pull:"1 × 12 · 18 kg, 2 × 12 · 13 kg",incpress:["2 × 12 · 5 kg each","2 × 12 · по 5 кг","2 × 12 · 5 kg cada una"]};
-const TXT={last:["Last time","Минулого разу","La última vez"],did:["What I did: kg, sets × reps","Що зробила: кг, підходи × повтори","Lo que hice: kg, series × reps"],
+const DAYS=[
+{id:"2026-12-28",day:["Monday","Понеділок","Lunes"],date:"28.12",ex:[
+ ["leg",2,"10",["+5 kg each side","+5 кг з кожного боку","+5 kg por lado"],"side"],["csrow",2,"10–12",each("5–6"),"hand"],["pull",2,"10",kg("13–15"),"kg"],["incpress",2,"10",each("5–6"),"hand"],["face",2,"15",kg("5–7.5"),"kg"],["bug",2,side("6"),body,""],["thrust",2,"10",kg("20–30"),"kg"]]},
+{id:"2026-12-30",day:["Wednesday","Середа","Miércoles"],date:"30.12",ex:[
+ ["rdl",2,"10",each("6–8"),"hand"],["crow",2,"10–12",kg("13–18"),"kg"],["goblet",2,"10",kg("8–12"),"kg"],["rev",2,"15",kg("5–10"),"kg"],["chest",2,"10",kg("5–10"),"kg"],["ext",2,"12",body,""],["pallof",2,side("10"),kg("2.5–5"),"kg"]]}];
+const UNIT={kg:["kg","кг","kg"],side:["kg each side","кг з боку","kg por lado"],hand:["kg each hand","кг у руку","kg por mano"]};
+const TXT={
+all:["All workouts","Усі тренування","Todos los entrenos"],back:["← Back to today","← До сьогоднішнього","← Volver a hoy"],
+last:["Last time","Минулого разу","La última vez"],reps:["reps","повтори","reps"],noWeight:["no weight","без ваги","sin peso"],
+addSet:["+ Set","+ Підхід","+ Serie"],delSet:["− Set","− Підхід","− Serie"],
+done:["✓ Done","✓ Зроблено","✓ Hecho"],skip:["Skip","Пропустити","Saltar"],
 floor:["Another floor: do it first or last.","Інший поверх: роби на початку або в кінці.","Otra planta: al principio o al final."],
-notes:["Notes (swaps, how it felt)","Нотатки (заміни, самопочуття)","Notas (cambios, sensaciones)"],copy:["Copy my workout","Скопіювати тренування","Copiar mi entreno"],
-copied:["Copied. Paste it to Claude.","Скопійовано. Встав у чат із Claude.","Copiado. Pégalo en el chat con Claude."],
-saved:["What you type stays on this phone.","Те, що вводиш, зберігається на цьому телефоні.","Lo que escribes se guarda en este móvil."],
 opt:["Optional: skip it if your warm-up walk was enough.","За бажанням: пропусти, якщо вистачило ходьби на початку.","Opcional: sáltalo si bastó la caminata inicial."],
-mady:["Your video: Mady Morrison, 15 min (needs internet)","Твоє відео: Mady Morrison, 15 хв (потрібен інтернет)","Tu vídeo: Mady Morrison, 15 min (necesita internet)"],
-plus:["It misses the front of the hips: add the hip flexor stretch and doorway chest stretch below.","У ньому бракує передньої частини стегон: додай розтяжку згиначів стегна та грудей у дверях.","Le falta la parte delantera de la cadera: añade flexores y pecho en la puerta."]};
-const store={get:k=>{try{return localStorage.getItem(k)||""}catch(e){return mem[k]||""}},set:(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}},mem={};
-const field=(key,label)=>{const i=el("input");i.value=store.get(key);i.placeholder=t(label);i.setAttribute("aria-label",t(label));i.oninput=()=>store.set(key,i.value);return i};
-function report(d){const lines=[d.date+" "+d.day[0]];d.ex.forEach(([id])=>{const v=store.get(d.date+":"+id),ok=done.has(d.date+":"+id);if(v||ok)lines.push("- "+X[id][0][0]+": "+(v||"done"))});const n=store.get(d.date+":notes");if(n)lines.push("Notes: "+n);return lines.join("\n")}
-function logBox(d){const box=el("div"),b=el("button","copy",t(TXT.copy)),msg=el("p","note",t(TXT.saved));
- b.onclick=async()=>{const text=report(d);try{await navigator.clipboard.writeText(text);msg.textContent=t(TXT.copied)}catch(e){const a=el("textarea");a.value=text;a.rows=8;b.after(a);a.select()}};
- box.append(field(d.date+":notes",TXT.notes),b,msg);return box}
-const done=new Set((()=>{try{return JSON.parse(store.get("done")||"[]")}catch(e){return[]}})());
-const keep=(d,key)=>{d.open=open.has(key);d.ontoggle=()=>d.open?open.add(key):open.delete(key);return d};
-const rows=(items,extra,prefix)=>{const u=el("div","rows");items.forEach(([a,b],i)=>{const [k,how]=extra[i];const d=keep(el("details"),prefix+i),m=el("summary"),h=el("div","how");m.append(el("span",0,t(a)),el("span",0,t(b)));h.innerHTML=fig(k)+"<p></p>"+(k?video(a[0]+" exercise"):"");h.querySelector("p").textContent=t(how);d.append(m,h);u.append(d)});return u};
+notes:["Notes (swaps, how it felt)","Нотатки (заміни, самопочуття)","Notas (cambios, sensaciones)"],
+finish:["Finish workout","Завершити тренування","Terminar entreno"],resend:["Send changes","Надіслати зміни","Enviar cambios"],retry:["Send now","Надіслати зараз","Enviar ahora"],
+unmarked:["not marked yet","ще не відмічено","sin marcar"],
+sent:["Finished. Sent to Claude ✓","Завершено. Надіслано Claude ✓","Terminado. Enviado a Claude ✓"],
+sending:["Sending…","Надсилаю…","Enviando…"],
+queued:["Finished and saved. It will send next time you open the app online.","Завершено й збережено. Надішлеться, коли відкриєш застосунок з інтернетом.","Terminado y guardado. Se enviará al abrir la app con internet."],
+notset:["Saved. Syncing isn't switched on yet, so it will send later.","Збережено. Синхронізацію ще не увімкнено, надішлеться пізніше.","Guardado. La sincronización aún no está activa; se enviará después."],
+nocode:["Saved. Enter your sync code to send it.","Збережено. Введи код синхронізації, щоб надіслати.","Guardado. Escribe tu código para enviarlo."],
+wrong:["That sync code is wrong. Enter it again.","Код неправильний. Введи ще раз.","Código incorrecto. Escríbelo otra vez."],
+changed:["You changed something after finishing.","Ти щось змінила після завершення.","Has cambiado algo después de terminar."],
+code:["Sync code","Код синхронізації","Código de sincronización"],save:["Save and send","Зберегти й надіслати","Guardar y enviar"],
+st:{new:["Not started","Не почато","Sin empezar"],going:["In progress","Триває","En curso"],fin:["Finished ✓","Завершено ✓","Terminado ✓"],wait:["Finished, not sent yet","Завершено, ще не надіслано","Terminado, sin enviar"]},
+ofDone:["done","зроблено","hechos"],ofSkip:["skipped","пропущено","saltados"],
+mady:["Full video: Mady Morrison, 15 min (needs internet)","Усе відео: Mady Morrison, 15 хв (потрібен інтернет)","Vídeo completo: Mady Morrison, 15 min (necesita internet)"],
+watchAt:["▶ Watch this part","▶ Подивитись цю частину","▶ Ver esta parte"]};
+
+// Stretches: the poses from her video (start time, hold), then the extras it does not cover
+const mins=v=>[v+" min",v+" хв",v+" min"], secs=v=>[v+" s",v+" с",v+" s"], sides=v=>[v+" a side",v+" на бік",v+" por lado"];
+const STRETCH=[
+[["Side stretch","Нахил убік сидячи","Estiramiento lateral"],secs(45),"sidebend",108,["Sit cross-legged, one hand on the floor, reach the other arm up and over. Flow side to side.","Сядь по-турецьки, одна рука на підлозі, другу тягни вгору й убік. Плавно змінюй боки.","Sentada con piernas cruzadas, una mano en el suelo, el otro brazo por encima. Alterna."]],
+[["Cat-cow","«Кішка-корова»","Gato-vaca"],secs(45),"catcow",153,["On hands and knees, round and dip your back with your breath.","Навкарачки округлюй і прогинай спину в ритмі дихання.","A cuatro patas, redondea y arquea la espalda con la respiración."]],
+[["Child's pose roll-ups","Перекати з пози дитини","Rodar desde la postura del niño"],secs(45),"rollup",197,["Sit back into child's pose, then roll forward with a rounded back to all fours, and return.","Опустись у позу дитини, потім з округлою спиною перекотись навкарачки й назад.","Baja a la postura del niño, rueda con la espalda redonda hasta cuatro apoyos y vuelve."]],
+[["Cross-legged forward bend","Нахил уперед по-турецьки","Flexión con piernas cruzadas"],mins("1½"),"crossfold",242,["Cross your legs and walk your hands forward. Swap the front leg halfway.","Схрести ноги й переступай руками вперед. Посередині зміни ногу спереду.","Cruza las piernas y avanza las manos. Cambia de pierna a la mitad."]],
+[["Chest and shoulder opener","Розкриття грудей і плечей","Apertura de pecho y hombros"],secs(45),"opener",331,["Sit with feet on the floor, hands behind you. Lift your chest and draw your shoulders back.","Сядь, стопи на підлозі, руки позаду. Підніми груди, плечі назад.","Sentada, pies en el suelo, manos detrás. Eleva el pecho y lleva los hombros atrás."]],
+[["Butterfly forward fold","«Метелик» із нахилом","Mariposa con flexión"],mins("1½"),"butterfly",375,["Soles of your feet together, knees wide, fold forward only as far as is comfortable.","Стопи разом, коліна в сторони, нахиляйся вперед, поки комфортно.","Plantas juntas, rodillas abiertas, baja solo hasta donde sea cómodo."]],
+[["Seated forward bend","Нахил до прямих ніг","Flexión sentada"],secs(45),"seatfold",464,["Legs straight, fold from the hips. Bend your knees if you need to.","Ноги прямі, нахил від стегон. Коліна можна зігнути.","Piernas estiradas, flexiona desde la cadera. Puedes doblar las rodillas."]],
+[["Seated twist","Скручування сидячи","Torsión sentada"],sides("45 s"),"twist",508,["One leg long, other foot crossed over it. Sit tall and turn towards the bent knee.","Одна нога пряма, другу постав через неї. Витягнись і повернись до зігнутого коліна.","Una pierna estirada, el otro pie cruzado. Crece y gira hacia la rodilla doblada."]],
+[["Reclining pigeon","«Голуб» лежачи","Paloma tumbada"],sides("45 s"),"four",597,["On your back, ankle on the other knee. Pull that leg towards you.","На спині, щиколотка на протилежному коліні. Притягни ногу до себе.","Boca arriba, tobillo sobre la otra rodilla. Acerca la pierna."]],
+[["Lying twist","Скручування лежачи","Torsión tumbada"],sides("1 min"),"lietwist",686,["On your back, arms wide, let your bent knees fall to one side.","На спині, руки в сторони, опусти зігнуті коліна набік.","Boca arriba, brazos abiertos, deja caer las rodillas a un lado."]],
+[["Deep relaxation","Глибоке розслаблення","Relajación profunda"],mins(1),"rest",819,["Lie flat, eyes closed, breathe slowly.","Ляж рівно, заплющ очі, дихай повільно.","Túmbate, cierra los ojos y respira despacio."]],
+[["Hip flexor stretch","Згиначі стегна","Flexores de cadera"],sides("30 s"),"hipflex",0,["Not in the video. One knee on a mat, other foot in front. Tuck your pelvis, then shift forward a little.","Немає у відео. Одне коліно на килимку, друга стопа попереду. Підкрути таз і трохи подайся вперед.","No está en el vídeo. Una rodilla en la colchoneta, el otro pie delante. Mete la pelvis y avanza un poco."]],
+[["Doorway chest stretch","Розтяжка грудей у дверях","Pecho en el marco de la puerta"],sides("30 s"),"door",0,["Not in the video. Forearm on the door frame at shoulder height, step through gently.","Немає у відео. Передпліччя на одвірку на рівні плеча, м'яко подайся вперед.","No está en el vídeo. Antebrazo en el marco a la altura del hombro, avanza suave."]],
+[["Upper neck, very gently","Шия, дуже м'яко","Cuello, muy suave"],sides("20 s"),"neck",0,["Not in the video. Ear towards shoulder, hand resting on your head; don't pull.","Немає у відео. Вухо до плеча, руку просто поклади на голову, не тягни.","No está en el vídeo. Oreja al hombro, apoya la mano sin tirar."]]];
+const YT="https://www.youtube.com/watch?v=yqeirBfn2j4";
+
+// ---- storage ----
+const mem={};
+const store={get:k=>{try{return localStorage.getItem(k)??mem[k]??""}catch(e){return mem[k]??""}},set:(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}};
+const blank=id=>({id,ex:{},cardio:"",stretch:"",notes:"",finishedAt:"",sentAt:"",queued:"",changed:false});
+const load=id=>{try{return Object.assign(blank(id),JSON.parse(store.get("rec:"+id)||"{}"))}catch(e){return blank(id)}};
+const put=r=>store.set("rec:"+r.id,JSON.stringify(r));
+const edit=(id,fn)=>{const r=load(id);fn(r);if(r.finishedAt)r.changed=true;put(r)};
+
+// Monday 28.12 was done before this version existed; also carry over anything typed in the old one
+function seed(){
+ if(store.get("seeded"))return;
+ const s=(kgv,reps)=>({kg:kgv,reps}),ok=sets=>({status:"done",sets});
+ const m=blank("2026-12-28");
+ m.ex={leg:ok([s("0","12"),s("0","12"),s("0","12")]),csrow:ok([s("5","12"),s("5","12"),s("5","12")]),pull:ok([s("18","12"),s("13","12"),s("13","12")]),incpress:ok([s("5","12"),s("5","12")]),face:{status:"skip",sets:[]},bug:ok([]),thrust:ok([])};
+ m.cardio="skip";m.stretch="done";m.notes="Swapped face pull for \"roll\". 5 min walk on the curved treadmill at the start.";
+ m.finishedAt=m.sentAt="2026-12-28T20:00:00.000Z";
+ DAYS.forEach(d=>{const r=d.id==="2026-12-28"?m:blank(d.id),old=[];
+  d.ex.forEach(([id])=>{const v=store.get(d.date+":"+id);if(v)old.push(X[id][0][0]+": "+v)});
+  const n=store.get(d.date+":notes");if(n)old.push(n);
+  if(old.length)r.notes=[r.notes,...old].filter(Boolean).join("\n");
+  if(!store.get("rec:"+d.id)&&(r===m||old.length))put(r)});
+ store.set("seeded","1");
+}
+
+// ---- sync ----
+let state={},busy=false;
+const payload=(d,r)=>JSON.stringify({date:d.id,finishedAt:r.finishedAt,cardio:r.cardio,stretch:r.stretch,notes:r.notes,
+ exercises:d.ex.map(([id,sets,reps,w])=>({id,name:X[id][0][0],plan:sets+" x "+(Array.isArray(reps)?reps[0]:reps),suggested:w[0],status:r.ex[id]?.status||"",sets:(r.ex[id]?.sets||[]).filter(x=>x.kg||x.reps)}))});
+async function flush(){
+ if(busy)return;busy=true;
+ for(const d of DAYS){
+  let r=load(d.id);if(!r.queued)continue;
+  const code=store.get("code");if(!code){state[d.id]="nocode";continue}
+  const sent=r.queued;state[d.id]="sending";renderFinish();
+  try{
+   const res=await fetch("api/sync",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,workout:JSON.parse(sent)})});
+   if(res.ok){r=load(d.id);if(r.queued===sent){r.queued="";r.sentAt=new Date().toISOString();put(r)}state[d.id]=""}
+   else if(res.status===401){store.set("code","");state[d.id]="wrong"}
+   else state[d.id]=res.status===503?"notset":"queued";
+  }catch(e){state[d.id]="queued"}
+ }
+ busy=false;renderFinish();
+}
+
+// ---- views ----
+let L=Number(store.get("lang"))||0;
+const t=a=>Array.isArray(a)?a[L]:a;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-const list=rows=>{const u=el("ul");rows.forEach(([a,b])=>{const li=el("li");li.append(el("span",0,t(a)),el("span",0,t(b)));u.append(li)});return u};
+const open=new Set();
+const keep=(d,key)=>{d.open=open.has(key);d.ontoggle=()=>d.open?open.add(key):open.delete(key);return d};
+const today=()=>{const n=new Date(),p=v=>String(v).padStart(2,"0");return n.getFullYear()+"-"+p(n.getMonth()+1)+"-"+p(n.getDate())};
+const current=()=>DAYS.find(d=>d.id===location.hash.slice(1))||DAYS.find(d=>d.id>=today())||DAYS[DAYS.length-1];
+const again=()=>{const y=scrollY;render();scrollTo(0,y)};
+const rows=(items,prefix)=>{const u=el("div","rows");items.forEach((it,i)=>{const d=keep(el("details"),prefix+i),m=el("summary"),h=el("div","how");m.append(el("span",0,t(it.name)),el("span",0,t(it.dose)));h.innerHTML=fig(it.fig)+"<p></p>"+(it.link||"");h.querySelector("p").textContent=t(it.how);d.append(m,h);u.append(d)});return u};
+const choice=(value,set)=>{const c=el("div","act");[["done",TXT.done],["skip",TXT.skip]].forEach(([v,label])=>{const b=el("button",v,t(label));b.setAttribute("aria-pressed",value===v);b.onclick=()=>{set(value===v?"":v);again()};c.append(b)});return c};
+const setText=(x,unit)=>(unit?(x.kg==="0"?t(TXT.noWeight):x.kg?x.kg+" "+t(UNIT.kg):"?")+" ":"")+"× "+(x.reps||"?");
+function lastTime(d,id,unit){for(const p of DAYS.filter(p=>p.id<d.id).reverse()){const s=(load(p.id).ex[id]?.sets||[]).filter(x=>x.kg||x.reps);if(s.length)return s.map(x=>setText(x,unit)).join(" · ")}return ""}
+
+function exCard(d,[id,nSets,reps,w,unit],n){
+ const r=load(d.id),e=r.ex[id]||{status:"",sets:[]};
+ const sets=e.sets.length?e.sets.map(x=>({...x})):Array.from({length:nSets},()=>({kg:"",reps:""}));
+ const card=el("div","ex "+e.status),key=d.id+":"+id;
+ const change=fn=>{edit(d.id,rec=>{const x=rec.ex[id]||(rec.ex[id]={status:"",sets:[]});fn(x)});renderFinish()};
+ const det=keep(el("details"),key),s=el("summary"),dose=el("div","dose");
+ dose.append(el("span",0,nSets+" × "+t(reps)),el("span","kg",t(w)));s.append(el("div","name",(n+1)+". "+t(X[id][0])),dose);
+ const h=el("div","how");h.innerHTML=fig(id)+(STEPS[id]?"<ol>"+STEPS[id][L].map(x=>"<li>"+x+"</li>").join("")+"</ol>":"<p></p>")+video(X[id][0][0]);
+ if(!STEPS[id])h.querySelector("p").textContent=t(X[id][1]);
+ det.append(s,h);card.append(det);
+ const box=el("div","sets");
+ if(id==="thrust")box.append(el("p","note",t(TXT.floor)));
+ const prev=lastTime(d,id,unit);if(prev)box.append(el("p","note",t(TXT.last)+": "+prev));
+ const cls="set"+(unit?"":" noweight");
+ const head=el("div",cls+" head");head.append(el("span"),...(unit?[el("span",0,t(UNIT[unit]))]:[]),el("span",0,t(TXT.reps)));box.append(head);
+ sets.forEach((set,i)=>{const row=el("div",cls);row.append(el("span",0,i+1));
+  (unit?["kg","reps"]:["reps"]).forEach(f=>{const inp=el("input");inp.inputMode=f==="kg"?"decimal":"numeric";inp.value=set[f];inp.setAttribute("aria-label",t(X[id][0])+" "+(i+1)+" "+(f==="kg"?t(UNIT[unit]):t(TXT.reps)));
+   inp.oninput=()=>{set[f]=inp.value.trim().slice(0,12);change(x=>x.sets=sets)};row.append(inp)});
+  box.append(row)});
+ const more=el("div","more"),add=el("button",0,t(TXT.addSet)),del=el("button",0,t(TXT.delSet));
+ add.onclick=()=>{const p=sets[sets.length-1]||{kg:"",reps:""};sets.push({...p});change(x=>x.sets=sets);again()};
+ del.onclick=()=>{if(sets.length>1){sets.pop();change(x=>x.sets=sets);again()}};
+ more.append(add,del);box.append(more);
+ card.append(box,choice(e.status,v=>change(x=>x.status=v)));
+ return card;
+}
+
+function renderFinish(){
+ const box=document.getElementById("finish");if(!box)return;
+ const d=DAYS.find(x=>x.id===box.dataset.day),r=load(d.id);
+ const msg=box.querySelector(".msg"),acts=box.querySelector(".acts");acts.replaceChildren();
+ const left=d.ex.filter(([id])=>!r.ex[id]?.status).length;
+ let text="",label="";
+ if(r.queued){text=t(TXT[state[d.id]||(store.get("code")?"queued":"nocode")]);if(state[d.id]!=="sending")label=TXT.retry}
+ else if(!r.finishedAt){text=left?left+" "+t(TXT.unmarked):"";label=TXT.finish}
+ else if(r.changed){text=t(TXT.changed);label=TXT.resend}
+ else text=t(TXT.sent);
+ msg.textContent=text;
+ if(r.queued&&!store.get("code")){
+  const i=el("input");i.type="password";i.placeholder=t(TXT.code);i.setAttribute("aria-label",t(TXT.code));i.autocomplete="off";
+  const b=el("button","big",t(TXT.save));b.onclick=()=>{const v=i.value.trim();if(v){store.set("code",v);state[d.id]="";flush()}};
+  acts.append(i,b);return;
+ }
+ if(label){const b=el("button","big",t(label));b.onclick=()=>{
+   const rec=load(d.id);
+   if(!rec.queued||rec.changed){rec.finishedAt=rec.finishedAt||new Date().toISOString();rec.changed=false;rec.queued=payload(d,rec);put(rec)}
+   state[d.id]="";renderFinish();flush()};
+  acts.append(b)}
+}
+
+function dayView(v){
+ const d=current(),r=load(d.id);
+ v.append(el("h2","dayname",t(d.day)+" · "+d.date+(r.finishedAt?" ✓":"")),el("p","note",t(UI.rule)));
+ v.append(el("h2",0,t(UI.warm)),rows(WARM.map(([name,dose],i)=>{const [f,how]=WARM_HOW[i];return{name,dose,fig:f,how,link:f?video(name[0]+" exercise"):""}}),"w"),el("h2",0,t(UI.str)));
+ d.ex.forEach((x,n)=>v.append(exCard(d,x,n)));
+ const block=(key)=>choice(r[key],val=>edit(d.id,rec=>rec[key]=val));
+ v.append(el("h2",0,t(UI.cardio)));const c=el("div","rows"),p=el("div","plain");p.append(el("span",0,t(UI.cardioText)),el("span",0,t(mins(10))));c.append(p);
+ v.append(c,el("p","note",t(TXT.opt)),block("cardio"));
+ v.append(el("h2",0,t(UI.stretch)));
+ const all=el("p","video");all.innerHTML=`<a target="_blank" rel="noopener" href="${YT}">▶ ${t(TXT.mady)}</a>`;
+ v.append(all,rows(STRETCH.map(([name,dose,f,at,how])=>({name,dose,fig:f,how,link:at?`<a target="_blank" rel="noopener" href="${YT}&t=${at}s">${t(TXT.watchAt)}</a>`:video(name[0])})),"s"),block("stretch"));
+ if(L===2){const u=el("ul");ASK.forEach(q=>u.append(el("li",0,q)));v.append(el("h2",0,"Preguntas para la entrenadora"),u)}
+ const f=el("div","finish");f.id="finish";f.dataset.day=d.id;
+ const notes=el("textarea");notes.rows=3;notes.value=r.notes;notes.placeholder=t(TXT.notes);notes.setAttribute("aria-label",t(TXT.notes));notes.oninput=()=>{edit(d.id,rec=>rec.notes=notes.value.slice(0,2000));renderFinish()};
+ const msg=el("p","msg note");msg.setAttribute("role","status");
+ f.append(notes,msg,el("div","acts"));v.append(f);renderFinish();
+}
+
+function allView(v){
+ v.append(el("h2","dayname",t(TXT.all)));
+ DAYS.forEach(d=>{const r=load(d.id),vals=d.ex.map(([id])=>r.ex[id]).filter(Boolean);
+  const st=r.queued?"wait":r.finishedAt?"fin":vals.some(x=>x.status||x.sets.some(s=>s.kg||s.reps))?"going":"new";
+  const n=s=>vals.filter(x=>x.status===s).length;
+  const a=el("a","daycard "+st);a.href="#"+d.id;
+  a.append(el("strong",0,t(d.day)+" · "+d.date),el("span",0,t(TXT.st[st])));
+  a.append(el("small",0,n("done")+"/"+d.ex.length+" "+t(TXT.ofDone)+(n("skip")?" · "+n("skip")+" "+t(TXT.ofSkip):"")));
+  a.append(el("small",0,d.ex.map(([id])=>t(X[id][0])).join(", ")));
+  v.append(a)});
+}
+
 function render(){
  document.documentElement.lang=["en","uk","es"][L];
  document.getElementById("title").textContent=t(UI.title);
- const lg=document.getElementById("lang");lg.replaceChildren(...["EN","UA","ES"].map((n,i)=>{const b=el("button",0,n);b.setAttribute("aria-pressed",i===L);b.onclick=()=>{L=i;render()};return b}));
- document.getElementById("days").replaceChildren(...DAYS.filter(d=>!d.skip).map((d,i)=>{const b=el("button",0,t(d.day));b.append(el("small",0,d.date));b.setAttribute("aria-pressed",i===D);b.onclick=()=>{D=i;render()};return b}));
- const v=document.getElementById("view"),d=DAYS[D];v.replaceChildren();
- v.append(el("p","note",t(UI.rule)));if(d.note)v.append(el("p","note","⚠️ "+t(d.note)));
- v.append(el("h2",0,t(UI.warm)),rows(WARM,WARM_HOW,'w'),el("h2",0,t(UI.str)));
- d.ex.forEach(([id,dose,w],n)=>{const key=d.date+":"+id,card=el("div","ex"+(done.has(key)?" done":""));
-  const tick=el("button","tick",done.has(key)?"✓":String(n+1));tick.setAttribute("aria-pressed",done.has(key));tick.setAttribute("aria-label",t(X[id][0]));
-  if(done.has(key))tick.style.background="var(--acc)";
-  tick.onclick=()=>{done.has(key)?done.delete(key):done.add(key);store.set("done",JSON.stringify([...done]));const y=scrollY;render();scrollTo(0,y)};
-  const det=keep(el("details"),key),s=el("summary"),row=el("div","dose");row.append(el("span",0,t(dose)),el("span","kg",t(w)));
-  s.append(el("div","name",t(X[id][0])),row);const h=el("div","how"),fk=id==="npull"?"pull":id;h.innerHTML=fig(fk)+(STEPS[id]?"<ol>"+STEPS[id][L].map(x=>"<li style=\"display:list-item;border:0;padding:2px 0\">"+x+"</li>").join("")+"</ol>":"<p></p>")+video(X[id][0][0]);if(!STEPS[id])h.querySelector("p").textContent=t(X[id][1]);if(id==="thrust")h.prepend(el("p",0,t(TXT.floor)));const body=el("div","log");if(LAST[id])body.append(el("p","note",t(TXT.last)+": "+t(LAST[id])));body.append(field(key,TXT.did));det.append(s,h,body);card.append(tick,det);v.append(card)});
- v.append(logBox(d),el("p","note",t(UI.kgnote)),el("h2",0,t(UI.cardio)),list([[UI.cardioText,["10 min","10 хв","10 min"]]]),el("p","note",t(TXT.opt)),el("h2",0,t(UI.stretch)),rows(STR,STR_HOW,'s'))
- {const c=el("div","how mady"),u="https://www.youtube.com/watch?v=yqeirBfn2j4";const a=(label,sec)=>`<a target="_blank" rel="noopener" href="${u}${sec?"&t="+sec+"s":""}">${label}</a>`;c.innerHTML="<p>"+a("▶ "+t(TXT.mady))+"</p><p>"+[["Cat-cow",153],["Chest opener",331],["Seated twist",508],["Reclining pigeon",597],["Lying twist",686]].map(([n,x])=>a(n,x)).join(" · ")+"</p><p></p>";c.lastChild.textContent=t(TXT.plus);v.append(c)};
- if(L===2){v.append(el("h2",0,"Preguntas para la entrenadora"),list(ASK.map(q=>[q,""])))}
- v.append(el("p","note",t(UI.other)));
+ document.getElementById("lang").value=L;
+ const all=location.hash==="#all",nav=document.getElementById("nav");
+ nav.textContent=t(all?TXT.back:TXT.all);nav.href=all?"#":"#all";
+ const v=document.getElementById("view");v.replaceChildren();
+ (all?allView:dayView)(v);
 }
-render();
-try{if("serviceWorker" in navigator&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+document.getElementById("lang").onchange=e=>{L=Number(e.target.value);store.set("lang",L);render()};
+addEventListener("hashchange",()=>{render();scrollTo(0,0)});
+addEventListener("online",flush);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)flush()});
+seed();render();flush();
+try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 </script>
 </body>
 </html>
